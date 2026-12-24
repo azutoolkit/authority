@@ -1,5 +1,4 @@
 require "azu/joobq"
-require "azu/mail"
 require "azu/mail/joobq"
 
 # Mail is sent by a worker process, so that a slow mail server never keeps a person waiting.

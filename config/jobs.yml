@@ -1,0 +1,7 @@
+# The queues by name, for `azu dev` and `azu jobs:status`. The application does not read this file: what a queue runs
+# is said in src/initializers/joobq.cr.
+joobq:
+  queues:
+    mail:
+      job_class: "Azu::Mail::DeliveryJob"
+      workers: 2
