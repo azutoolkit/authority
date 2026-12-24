@@ -19,9 +19,7 @@ module Authority
 
   # The pages load nothing from elsewhere but the logos of applications. `form-action` is left out on purpose: browsers
   # apply it to the redirect after a form too, and the consent form ends at the application.
-  # The hash is the one style the console's lists of choices bring along (reka-ui, SelectViewport: it hides a scrollbar)
-  CONTENT_SECURITY_POLICY = "default-src 'none'; style-src 'self' 'sha256-60LHlRjW/B3CtzIoE/Lf1/NEDvko9efWMFaGVhHu/cs='; " \
-                            "script-src 'self'; font-src 'self'; connect-src 'self'; " \
+  CONTENT_SECURITY_POLICY = "default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; " \
                             "img-src 'self' data: https:; base-uri 'none'; frame-ancestors 'none'"
 
   # A typed array: handing Azu an array of a union of handler classes as Array(HTTP::Handler) corrupts it

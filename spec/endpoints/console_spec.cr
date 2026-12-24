@@ -37,7 +37,7 @@ describe Authority::Console do
       policy = client.get("/ui/").headers["Content-Security-Policy"]
       policy.should contain "script-src 'self' 'sha256-#{Base64.strict_encode(Digest::SHA256.digest(SCRIPT))}';"
       policy.should_not contain "unsafe"
-      policy.scan("sha256-").size.should eq 1
+      policy.scan("sha256-").size.should eq 2 # the other is a style, see LIST_STYLE
     end
   end
 
