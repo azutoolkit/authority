@@ -6,7 +6,11 @@ module Authority
     id : String? = nil,
     name : String? = nil,
     ip : String? = nil,
-    request_id : String? = nil do
+    request_id : String? = nil,
+    agent : Agent? = nil do
+    # The program that acted for the person, when it was not the person themselves.
+    record Agent, id : String, name : String
+
     def self.user(user : User, ip : String? = nil, request_id : String? = nil) : Actor
       new("user", user.role_level, user.id, user.email, ip, request_id)
     end

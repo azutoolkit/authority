@@ -20,6 +20,7 @@ export function useCommands() {
     ...(session.isAdmin
       ? [
           { id: 'invite', label: 'Invite someone', icon: Plus, group: 'Actions' as const, to: '/users?invite=yes' },
+          { id: 'agent-token', label: 'Make a token for an agent', icon: Plus, group: 'Actions' as const, to: '/agents?tab=tokens&new=yes' },
           { id: 'register', label: 'Register an application', icon: Plus, group: 'Actions' as const, to: '/clients/new' },
         ]
       : []),

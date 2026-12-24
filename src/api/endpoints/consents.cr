@@ -3,6 +3,7 @@ module Authority::API
     struct IndexEndpoint
       include Azu::Endpoint(ConsentListRequest, Azu::Response::Json(Page(ConsentView)))
       include Served
+      mcp_tool "permissions_list", description: "List what people allowed applications"
 
       def call : Azu::Response::Json(Page(ConsentView))
         query = Consent.where(revoked_at: nil)

@@ -3,11 +3,16 @@ import { ChevronsLeft, ChevronsRight, FlaskConical, LogOut, Menu, Moon, Search, 
 
 const ui = useUiStore()
 const session = useSessionStore()
+const requests = useRequestsStore()
 const colorMode = useColorMode()
 const mock = useRuntimeConfig().public.mockMode
 const mobileNav = ref(false)
 const dark = computed(() => colorMode.value !== 'light')
 const toggleTheme = () => (colorMode.preference = dark.value ? 'light' : 'dark')
+// The number beside Agents in the navigation
+const count = () => void (session.isViewer && !session.enrolling && requests.load())
+onMounted(count)
+useIntervalFn(count, 60_000)
 // The page behind it asks once more, so that no other website can sign people out
 const SIGN_OUT = '/oauth/logout'
 </script>

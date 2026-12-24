@@ -1,4 +1,16 @@
 {
+  "admin DELETE /agent-tokens/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such token"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
   "admin DELETE /clients/:id": {
     "body": {
       "error": {
@@ -29,6 +41,18 @@
         "code": "not_found",
         "details": null,
         "message": "x is not set up"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin DELETE /me/agent-tokens/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "You have no such token"
       }
     },
     "cache-control": "no-store",
@@ -138,6 +162,23 @@
     "cache-control": "no-store",
     "content-type": "application/json",
     "status": 404
+  },
+  "admin GET /agent-requests": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /agent-tokens": {
+    "body": {
+      "items": "array",
+      "next_cursor": "null"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
   },
   "admin GET /audit-events": {
     "body": {
@@ -391,6 +432,30 @@
     "content-type": "application/json",
     "status": 404
   },
+  "admin POST /agent-requests/:id/allow": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such request"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin POST /agent-requests/:id/decline": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such request"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
   "admin POST /clients": {
     "body": {
       "error": {
@@ -438,6 +503,18 @@
     "cache-control": "no-store",
     "content-type": "application/json",
     "status": 404
+  },
+  "admin POST /me/agent-tokens": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: name\n  parsing Authority::API::AgentTokenRequest#name at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
   },
   "admin POST /me/identities/:id/disconnect": {
     "body": {
@@ -655,6 +732,18 @@
     "content-type": "application/json",
     "status": 422
   },
+  "anonymous DELETE /agent-tokens/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
   "anonymous DELETE /clients/:id": {
     "body": {
       "error": {
@@ -680,6 +769,18 @@
     "status": 401
   },
   "anonymous DELETE /identity-providers/:name": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous DELETE /me/agent-tokens/:id": {
     "body": {
       "error": {
         "code": "unauthorized",
@@ -788,6 +889,30 @@
     "status": 401
   },
   "anonymous DELETE /users/:id/two-factor": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /agent-requests": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /agent-tokens": {
     "body": {
       "error": {
         "code": "unauthorized",
@@ -1075,6 +1200,30 @@
     "content-type": "application/json",
     "status": 401
   },
+  "anonymous POST /agent-requests/:id/allow": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /agent-requests/:id/decline": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
   "anonymous POST /clients": {
     "body": {
       "error": {
@@ -1112,6 +1261,18 @@
     "status": 401
   },
   "anonymous POST /clients/:id/secret": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /me/agent-tokens": {
     "body": {
       "error": {
         "code": "unauthorized",
@@ -1339,6 +1500,18 @@
     "content-type": "application/json",
     "status": 401
   },
+  "user DELETE /agent-tokens/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
   "user DELETE /clients/:id": {
     "body": {
       "error": {
@@ -1364,6 +1537,18 @@
     "status": 403
   },
   "user DELETE /identity-providers/:name": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user DELETE /me/agent-tokens/:id": {
     "body": {
       "error": {
         "code": "forbidden",
@@ -1468,6 +1653,30 @@
     "status": 403
   },
   "user DELETE /users/:id/two-factor": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /agent-requests": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /agent-tokens": {
     "body": {
       "error": {
         "code": "forbidden",
@@ -1773,6 +1982,30 @@
     "content-type": "application/json",
     "status": 403
   },
+  "user POST /agent-requests/:id/allow": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /agent-requests/:id/decline": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
   "user POST /clients": {
     "body": {
       "error": {
@@ -1810,6 +2043,18 @@
     "status": 403
   },
   "user POST /clients/:id/secret": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /me/agent-tokens": {
     "body": {
       "error": {
         "code": "forbidden",
@@ -2037,6 +2282,18 @@
     "content-type": "application/json",
     "status": 403
   },
+  "viewer DELETE /agent-tokens/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
   "viewer DELETE /clients/:id": {
     "body": {
       "error": {
@@ -2072,6 +2329,18 @@
     "cache-control": "no-store",
     "content-type": "application/json",
     "status": 403
+  },
+  "viewer DELETE /me/agent-tokens/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "You have no such token"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
   },
   "viewer DELETE /me/consents/:id": {
     "body": {
@@ -2176,6 +2445,23 @@
     "cache-control": "no-store",
     "content-type": "application/json",
     "status": 403
+  },
+  "viewer GET /agent-requests": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /agent-tokens": {
+    "body": {
+      "items": "array",
+      "next_cursor": "null"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
   },
   "viewer GET /audit-events": {
     "body": {
@@ -2434,6 +2720,30 @@
     "content-type": "application/json",
     "status": 403
   },
+  "viewer POST /agent-requests/:id/allow": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /agent-requests/:id/decline": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
   "viewer POST /clients": {
     "body": {
       "error": {
@@ -2481,6 +2791,18 @@
     "cache-control": "no-store",
     "content-type": "application/json",
     "status": 403
+  },
+  "viewer POST /me/agent-tokens": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: name\n  parsing Authority::API::AgentTokenRequest#name at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
   },
   "viewer POST /me/identities/:id/disconnect": {
     "body": {

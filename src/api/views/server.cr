@@ -161,6 +161,9 @@ module Authority::API
     getter actor_type : String
     getter actor_id : String?
     getter actor_name : String?
+    @[Azu::Doc("The agent that did it for the actor, when it was not the actor themselves")]
+    getter agent_name : String?
+    getter agent_id : String?
     getter target_type : String?
     getter target_id : String?
     getter target_name : String?
@@ -172,6 +175,7 @@ module Authority::API
     def initialize(event : AuditEvent)
       @id, @action, @outcome = event.id!, event.action, event.outcome
       @actor_type, @actor_id, @actor_name = event.actor_type, event.actor_id, event.actor_name
+      @agent_id, @agent_name = event.agent_id, event.agent_name
       @target_type, @target_id, @target_name = event.target_type, event.target_id, event.target_name
       @detail, @ip, @request_id, @created_at = event.detail, event.ip, event.request_id, event.created_at
     end

@@ -33,6 +33,7 @@ module Authority
       Azu::Handler::Rescuer.new,
       Azu::Handler::SecurityHeaders.new(content_security_policy: CONTENT_SECURITY_POLICY),
       Console.new,
+      API::AgentDoor.new,
       Azu::Handler::Static.new(except: ["/templates"]),
       BrowserSession.new,
       API::Gate.new,
@@ -57,12 +58,29 @@ module Authority
     end
   end
 
+  # What the server and the worker both need before the first request or job: settings that make sense, and the address,
+  # the stores and the pages of OAuth.
+  def self.prepare : Nil
+    Settings.check_environment
+    OAuth::Configuration.apply
+  end
+
   # Runs the worker until it is told to stop.
   def self.work : Nil
+    prepare
     # As the server does: production must not start a worker whose mail goes nowhere
     Azu::CONFIG.mail.check_boot!(Azu::CONFIG.strict_environment?)
     Housekeeping.start
-    JoobQ.forge
+    Azu::MCP::Tasks.app = Azu::App.default # whose routes are the tools
+    Azu::Runs.worker(activity_workers: 2, orchestrators: 1).start
+    Process.on_terminate { spawn { stop_work } }
+    JoobQ.forge(trap_signals: false)
+  end
+
+  # Lets what runs finish, and puts back what does not in time.
+  private def self.stop_work : Nil
+    JoobQPro.shutdown(10.seconds)
+    JoobQ.shutdown(10.seconds)
   end
 
   # The dashboard and the monitor that fills it, in development only (decided when the app boots).

@@ -39,6 +39,7 @@ module Authority::API
     auth.default_write_role = Role::Admin.name
     auth.unauthorized_message = "Sign in first"
     auth.forbidden_message = "Your role does not allow this"
+    auth.agents = :opt_in
     auth.enrolment_error_code = "two_factor_required"
     auth.enrolment_error_message = "Set up two-factor authentication first: this server asks it of everyone who uses the console"
   end

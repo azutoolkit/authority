@@ -40,7 +40,6 @@ module Authority::OAuth
       Session.config.cookie_secure = https
       Session.config.allow_insecure_cookies = !https
       Session.config.session_key = https ? "__Host-authority" : "authority"
-      Session.config.store ||= Session::CookieStore(Browser).new
     end
 
     private def self.apply_stores(config : Authly::Configuration) : Nil
@@ -61,6 +60,7 @@ module Authority::OAuth
       config.login_url = ->(context : HTTP::Server::Context) { sign_in_path(context) }
       config.render_consent = ->ConsentPrompt.call(HTTP::Server::Context, Authly::AuthorizationRequest, String, String)
       config.userinfo = ->OwnerDirectory.userinfo(String)
+      config.may_act = ->(request : Authly::MayActRequest) { Delegation.allowed?(request) }
       config.issuance_options = ->options(String, String)
       # Who may sign in is decided in the second one, which knows the browser
       config.social_owner_resolver = ->(profile : Authly::SocialProfile) { "#{profile.provider}:#{profile.uid}".as(String?) }

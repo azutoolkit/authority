@@ -4,7 +4,7 @@ module Authority::API
   # The audit log as a file, newest first, written while it is read.
   module AuditExport
     MAX_ROWS = 100_000
-    COLUMNS  = %w[id created_at action outcome actor_type actor_id actor_name target_type target_id target_name ip request_id detail]
+    COLUMNS  = %w[id created_at action outcome actor_type actor_id actor_name agent_id agent_name target_type target_id target_name ip request_id detail]
 
     def self.csv(search : AuditSearch, output : IO) : Nil
       output << CSV.build(&.row(COLUMNS))
@@ -26,7 +26,7 @@ module Authority::API
 
     private def self.cells(event : AuditEvent) : Array(String)
       [event.id, event.created_at.try(&.to_rfc3339), event.action, event.outcome, event.actor_type, event.actor_id,
-       event.actor_name, event.target_type, event.target_id, event.target_name, event.ip, event.request_id,
+       event.actor_name, event.agent_id, event.agent_name, event.target_type, event.target_id, event.target_name, event.ip, event.request_id,
        event.detail.try(&.to_json)].map(&.to_s)
     end
 

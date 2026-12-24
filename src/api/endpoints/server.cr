@@ -3,6 +3,7 @@ module Authority::API
     struct OverviewEndpoint
       include Azu::Endpoint(NoInput, Azu::Response::Json(OverviewView))
       include Served
+      mcp_tool "overview_show", description: "Count accounts, applications, sessions and the sign-ins of two weeks"
 
       def call : Azu::Response::Json(OverviewView)
         json(OverviewView.new(Figures.new))

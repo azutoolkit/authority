@@ -72,6 +72,10 @@ module Authority
 end
 
 Session::Web.use_store(Session::CookieStore(Authority::Browser))
+Session.config.store = Session::CookieStore(Authority::Browser).new
+# Made once here because Crystal 1.22 crashes on a program that loads the site and never makes this handler, as
+# `azu verify` does to list the contracts
+Authority::BrowserSession.new
 
 class HTTP::Server::Context
   # The browser's cookie as it was loaded, to see whether it changed

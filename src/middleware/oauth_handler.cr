@@ -117,7 +117,8 @@ module Authority
         scheme, _, token = request.headers["Authorization"]?.to_s.partition(' ')
         request.headers["Authorization"] = "#{scheme} #{NO_TOKEN}" unless token.empty? || OAuth::Standing.good?(token)
       when "/oauth/introspect" then drop_fallen_field(request, "token")
-      when "/oauth/token"      then drop_fallen_field(request, "refresh_token")
+      when "/oauth/token"
+        {"refresh_token", "subject_token", "actor_token"}.each { |field| drop_fallen_field(request, field) }
       end
     end
 

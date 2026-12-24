@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 const USER = '01MOCK00000000000000000005'
 const PAGES = {
   Overview: '/', Users: '/users', Applications: '/clients', 'Register an application': '/clients/new', Scopes: '/scopes',
-  Sessions: '/sessions', Permissions: '/consents', 'Audit log': '/audit', Settings: '/settings', 'Your account': '/account?tab=security',
+  Sessions: '/sessions', Permissions: '/consents', 'Audit log': '/audit', Settings: '/settings', Agents: '/agents', 'Your account': '/account?tab=security',
   'Esther Quispe': `/users/${USER}`,
 }
 const SCREENS = [

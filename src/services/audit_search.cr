@@ -31,7 +31,7 @@ module Authority
       to.try { |time| found = found.where { created_at < time } }
       text.try do |words|
         pattern = SearchText.pattern(words)
-        found = found.where { actor_name.ilike(pattern) | target_name.ilike(pattern) | (ip == words) }
+        found = found.where { actor_name.ilike(pattern) | agent_name.ilike(pattern) | target_name.ilike(pattern) | (ip == words) }
       end
       found
     end

@@ -10,6 +10,7 @@ module Authority::API
     struct IndexEndpoint
       include Azu::Endpoint(ClientListRequest, Azu::Response::Json(Page(ClientView)))
       include Served
+      mcp_tool "applications_list", description: "List the applications, newest first"
 
       def call : Azu::Response::Json(Page(ClientView))
         json(page_of(found, client_list_request) { |clients| clients.map { |client| ClientView.new(client) } })
@@ -45,6 +46,7 @@ module Authority::API
       include Azu::Endpoint(NoInput, Azu::Response::Json(ClientView))
       include Served
       include OneClient
+      mcp_tool "applications_show", description: "Show an application"
 
       def call : Azu::Response::Json(ClientView)
         json(ClientView.new(client))
@@ -77,6 +79,7 @@ module Authority::API
       include Azu::Endpoint(NoInput, Azu::Response::Json(ClientView))
       include Served
       include OneClient
+      mcp_tool "applications_disable", description: "Disable an application: nobody signs in to it, and its tokens stop working", confirm: true, task: true
 
       def call : Azu::Response::Json(ClientView)
         json(ClientView.new(Authority::Clients.new(actor).disable(client)))

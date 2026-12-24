@@ -1,6 +1,6 @@
 import type { AuthorityApi } from './contract'
 import { filled } from './http'
-import { ApiError, type AuditEvent, type Client, type Consent, type GrantType, type Identity, type Me, type Page, type Paging, type Provider, type Role, type Scope, type Session, type Setting, type SigningKey, type User } from '~/types/api'
+import { ApiError, type AgentRequest, type AgentToken, type AuditEvent, type Client, type Consent, type GrantType, type Identity, type Me, type Page, type Paging, type Provider, type Role, type Scope, type Session, type Setting, type SigningKey, type User } from '~/types/api'
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -12,6 +12,7 @@ const GRANTS: GrantType[] = [
   { name: 'authorization_code', description: 'People sign in with a browser', needs_secret: false },
   { name: 'refresh_token', description: 'Stays signed in without asking again', needs_secret: false },
   { name: 'urn:ietf:params:oauth:grant-type:device_code', description: 'People sign in from a device without a browser', needs_secret: false },
+  { name: 'urn:ietf:params:oauth:grant-type:token-exchange', description: 'Acts for people who allowed it, with the token another application holds for them', needs_secret: true },
   { name: 'client_credentials', description: 'The application acts for itself', needs_secret: true },
 ]
 
@@ -69,6 +70,8 @@ export function createMockDriver({ role = 'super_admin', delay = 120, now = Date
     ['profile', 'See your name and picture'],
     ['email', 'See your email address'],
     ['offline_access', 'Keep access while you are not using it'],
+    ['authority:read', 'Read accounts, applications and the audit log of this server for you, as far as you may'],
+    ['authority:write', 'Ask for changes to accounts and applications of this server for you; a person decides each one'],
   ].map(([name, description]) => ({ id: null, name: name!, description: description!, standard: true }))
   const scopes: Scope[] = [
     { id: newId(), name: 'reports:read', description: 'Read your reports', standard: false },
@@ -93,7 +96,7 @@ export function createMockDriver({ role = 'super_admin', delay = 120, now = Date
   const events: AuditEvent[] = []
   const record = (action: string, target?: { type: string; id: string | null; name: string }, detail: unknown = null, outcome: AuditEvent['outcome'] = 'ok', actor = self, at = 0) => {
     events.unshift({
-      id: newId(), action, outcome, actor_type: 'user', actor_id: actor.id, actor_name: actor.email,
+      id: newId(), action, outcome, actor_type: 'user', actor_id: actor.id, actor_name: actor.email, agent_id: null, agent_name: null,
       target_type: target?.type ?? null, target_id: target?.id ?? null, target_name: target?.name ?? null,
       detail, ip: '203.0.113.10', request_id: `req-${counter}`, created_at: at ? ago(at) : new Date().toISOString(),
     })
@@ -121,6 +124,22 @@ export function createMockDriver({ role = 'super_admin', delay = 120, now = Date
     return { name, label, configured, enabled: configured, client_id: configured ? 'Iv1.mock' : null, tenant: null, callback: `https://id.example.com/sign-in/with/${name}/callback`, updated_at: configured ? ago(30 * DAY) : null }
   })
   let keys: SigningKey[] = [{ id: 'mock-key-2', signing: true, signs_from: ago(12 * DAY) }, { id: 'mock-key-1', signing: false, signs_from: ago(100 * DAY) }]
+
+  let tokens: AgentToken[] = [[0, 'Laptop assistant', 'write', 3 * MINUTE], [1, 'Weekly report', 'read', 26 * HOUR], [2, 'Trial', 'read', 0]].map(([owner, name, access, used], i) => ({
+    id: newId(), user: reference(users[owner as number]!), name: name as string, access: access as AgentToken['access'], hint: `Mk${i}7`,
+    issued_at: ago((i + 2) * 9 * DAY), expires_at: ago((i === 2 ? 1 : -30) * DAY), last_used_at: used ? ago(used as number) : null, expired: i === 2,
+  }))
+  const request = (tool: string, args: Record<string, unknown>, asked: number, extra: Partial<AgentRequest> = {}): AgentRequest => ({
+    id: newId(), tool, arguments: args, target: args.id ? reference([...users, ...clients].find((one) => one.id === args.id)!) : null, agent: 'Laptop assistant', user: reference(self), asked_at: ago(asked), status: 'waiting', decided_by: null, decided_at: null, note: null, error: null, ...extra,
+  })
+  const requests: AgentRequest[] = [
+    request('users_unlock', { id: users[5]!.id }, 4 * MINUTE),
+    request('users_invite', { email: 'noor@example.com', name: 'Noor Haddad' }, 21 * MINUTE),
+    request('applications_disable', { id: clients[3]!.id }, 2 * DAY, { status: 'done', decided_by: reference(users[1]!), decided_at: ago(2 * DAY - HOUR) }),
+    request('users_end_sessions', { id: users[4]!.id }, 5 * DAY, { status: 'declined', decided_by: reference(self), decided_at: ago(5 * DAY - HOUR), note: 'Ask them first' }),
+  ]
+  record('user.unlock', user(users[3]!), null, 'ok', self, 90 * MINUTE)
+  Object.assign(events[0]!, { agent_id: tokens[0]!.id, agent_name: tokens[0]!.name })
 
   let recoveryCodes = self.two_factor ? 8 : 0
   const answer = async <T>(work: () => T): Promise<T> => {
@@ -303,10 +322,31 @@ export function createMockDriver({ role = 'super_admin', delay = 120, now = Date
       list: ({ user_id, client_id, ...paging }) => answer(() => page(consents.filter((c) => (!user_id || c.user.id === user_id) && (!client_id || c.client.id === client_id)), paging)),
       revoke: (id) => answer(() => (administer(), void (consents = consents.filter((c) => c.id !== id)))),
     },
+    agents: {
+      tokens: ({ user_id, ...paging }) => answer(() => page(tokens.filter((t) => !user_id || t.user.id === user_id), paging)),
+      createToken: ({ password, days, ...input }) => answer(() => {
+        prove(password)
+        if (!input.name.trim()) throw invalid('name', 'must be 1 to 60 characters on one line')
+        const token: AgentToken = { ...input, id: newId(), user: reference(self), hint: 'x9Qf', issued_at: new Date().toISOString(), expires_at: new Date(Date.now() + days * DAY).toISOString(), last_used_at: null, expired: false }
+        tokens = [token, ...tokens]
+        return { token, secret: 'agt_mock_shown_once_x9Qf' }
+      }),
+      revokeToken: (id, own) => answer(() => {
+        if (!own) administer()
+        tokens = tokens.filter((t) => t.id !== id)
+      }),
+      requests: () => answer(() => requests),
+      decide: (id, allow, note) => answer(() => {
+        administer()
+        const found = find(requests, id)
+        if (found.status !== 'waiting') throw new ApiError('conflict', 'This request does not wait for a decision any more', 409)
+        change(found, { status: allow ? 'done' : 'declined', decided_by: reference(self), decided_at: new Date().toISOString(), note: note || null })
+      }),
+    },
     audit: {
       list: ({ action, outcome, actor_id, target_id, q, from, to, ...paging }) => answer(() => page(events.filter((e) =>
         (!action || (action.endsWith('.') ? e.action.startsWith(action) : e.action === action)) && (!outcome || e.outcome === outcome) &&
-        (!actor_id || e.actor_id === actor_id) && (!target_id || e.target_id === target_id) && (has(e.actor_name, q) || has(e.target_name, q)) &&
+        (!actor_id || e.actor_id === actor_id) && (!target_id || e.target_id === target_id) && (has(e.actor_name, q) || has(e.agent_name, q) || has(e.target_name, q)) &&
         (!from || e.created_at! >= from) && (!to || e.created_at! < to)), paging)),
       exportUrl: (filter, format) => `data:text/plain,${encodeURIComponent(JSON.stringify(filled({ ...filter, format })))}`,
     },

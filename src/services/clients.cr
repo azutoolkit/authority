@@ -2,15 +2,20 @@ module Authority
   # Everything that changes an application registered here.
   class Clients
     DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
+    # RFC 8693: an agent trades the token of a person for one that names both of them
+    TOKEN_EXCHANGE = "urn:ietf:params:oauth:grant-type:token-exchange"
+    # Those with a page on which the person allows the application
+    ASKING_GRANTS = {"authorization_code", DEVICE_GRANT}
     # What each grant type is called in a token request, and what it means to an administrator.
     GRANT_TYPES = {
       "authorization_code" => "People sign in with a browser",
       "refresh_token"      => "Stays signed in without asking again",
       DEVICE_GRANT         => "People sign in from a device without a browser",
+      TOKEN_EXCHANGE       => "Acts for people who allowed it, with the token another application holds for them",
       "client_credentials" => "The application acts for itself",
     }
     # They need a secret to prove who is asking
-    CONFIDENTIAL_GRANTS = {"client_credentials"}
+    CONFIDENTIAL_GRANTS = {"client_credentials", TOKEN_EXCHANGE}
     SECRET_PREFIX       = "authority_cs_"
     # The longest an old secret may keep working after a change
     MAX_OVERLAP = 7.days
@@ -139,6 +144,9 @@ module Authority
       unknown = input.grant_types - GRANT_TYPES.keys
       errors["grant_types"] << "do not exist: #{unknown.join(", ")}" unless unknown.empty?
       errors["grant_types"] << "must name at least one" if input.grant_types.empty?
+      if input.grant_types.includes?(TOKEN_EXCHANGE) && !input.grant_types.any? { |type| ASKING_GRANTS.includes?(type) }
+        errors["grant_types"] << "must include one with which people allow the application, such as authorization_code, for it to act for them"
+      end
       return if input.confidential
       needing = input.grant_types.select { |type| CONFIDENTIAL_GRANTS.includes?(type) }
       errors["grant_types"] << "need an application with a secret: #{needing.join(", ")}" unless needing.empty?

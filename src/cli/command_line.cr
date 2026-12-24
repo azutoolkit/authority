@@ -6,7 +6,7 @@ module Authority
     USAGE = <<-TEXT
       Usage:
         authority                                          start the server
-        authority worker                                   send the mail and delete what has expired
+        authority worker                                   send the mail, make the changes agents were allowed, delete what has expired
         authority accounts:create EMAIL NAME [--role ROLE] make an account; ROLE is user, viewer, admin or super_admin
         authority accounts:role EMAIL ROLE                 change a role
         authority accounts:password EMAIL                  set a password and end the account's sessions
