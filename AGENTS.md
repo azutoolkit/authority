@@ -75,6 +75,7 @@ Read it there instead of answering from memory: these libraries change between r
 | `src/pages/` and `public/templates/` | Response pages and their Jinja templates |
 | `src/services/` | Business logic the endpoints call |
 | `src/api/` | The administration API for the console: `/api/v1`, described at `/api/v1/openapi.json` |
+| `frontend/` | The console at `/ui/`: Nuxt built to static files in `public/ui`, handed out by `src/middleware/console.cr`. `frontend/README.md` |
 | `src/oauth/` | How Authly is configured, and its stores on PostgreSQL and Redis |
 | `src/middleware/` | The browser's session, `OAuthHandler` (in front of `Authly::Handler`), refusals as responses |
 | `src/mailers/` | Mail. It is queued, and sent by the worker: `authority worker` (also in development) |
@@ -127,6 +128,9 @@ This is a server that other applications trust to say who someone is. On top of 
 - Names used for sorting and paging are ULID keys (`Model(String)`); foreign keys are `String` too.
 - The specs need PostgreSQL and Redis, and empty the database named by `.env.test`.
 - A bug fix comes with a spec that fails without it.
+- **The console** (`frontend/`) only calls `/api/v1` and decides nothing: a change of the API goes into `types/api.ts`, the
+  contract and both drivers. It has no inline style or script and no `data:` font, or the content policy stops it; the tests
+  in `frontend/e2e/live` see that, the ones on made-up data do not.
 
 ## Before you say it is done
 

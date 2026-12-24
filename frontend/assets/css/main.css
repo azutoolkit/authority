@@ -1,0 +1,254 @@
+/* The design tokens and shell of JoobQUI (MIT, Copyright (c) 2026 JoobQ LLC; see frontend/README.md). */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@source '../../pages';
+@source '../../components';
+@source '../../composables';
+@source '../../layouts';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Matte Graphite: the console's token set. Depth is a 1px border and a surface step: no gradients, glows, blur or
+   shadows. Accent-coloured text is only safe on the canvas, surface and muted steps. */
+:root {
+  --radius: 0.5rem;
+}
+
+/* Light theme */
+:root,
+html.light {
+  color-scheme: light;
+
+  --background: #fafafa;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #c2410c;
+  --primary-foreground: #ffffff;
+  --secondary: #efeff1;
+  --secondary-foreground: #09090b;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --accent: #efeff1;
+  --accent-foreground: #09090b;
+  --ui-border: #e4e4e7;
+  --input: #a1a1aa;
+  --ring: #c2410c;
+
+  --success: #166534;
+  --warning: #854d0e;
+  --danger: #b91c1c;
+  --active: #1d4ed8;
+  /* Series of a chart, checked for colour blindness and contrast on the card */
+  --chart-1: #1d4ed8;
+  --chart-2: #b91c1c;
+
+  --console-sidebar: #fafafa;
+  --console-nav-active: #efeff1;
+  --console-nav-hover: #f4f4f5;
+}
+
+/* Dark theme */
+.dark {
+  color-scheme: dark;
+
+  --background: #0b0c0e;
+  --foreground: #f4f4f5;
+  --card: #121417;
+  --card-foreground: #f4f4f5;
+  --popover: #121417;
+  --popover-foreground: #f4f4f5;
+  --primary: #ea580c;
+  --primary-foreground: #0b0c0e;
+  --secondary: #1c1f24;
+  --secondary-foreground: #f4f4f5;
+  --muted: #171a1e;
+  --muted-foreground: #8e95a2;
+  --accent: #1c1f24;
+  --accent-foreground: #f4f4f5;
+  --ui-border: #22252a;
+  --input: #3f444c;
+  --ring: #ea580c;
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #f87171;
+  --active: #60a5fa;
+
+  --chart-1: #3b82f6;
+  --chart-2: #ef4444;
+
+  --console-sidebar: #0b0c0e;
+  --console-nav-active: #1c1f24;
+  --console-nav-hover: #171a1e;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  /* No surface is rounder than a panel (8px): the larger steps are capped. */
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  /* The filled accent on hover moves towards the ink, so ink-on-accent text gains contrast in both themes. */
+  --color-primary-hover: color-mix(in srgb, var(--primary) 88%, var(--foreground));
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--ui-border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-active: var(--active);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    background: var(--background);
+    font-family: var(--font-sans);
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    margin: 0;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  /* Native checkboxes and radios are checked in the accent, like Checkbox and Switch. */
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--primary);
+  }
+}
+
+html.console-theme-changing *,
+html.console-theme-changing *::before,
+html.console-theme-changing *::after {
+  transition: none !important;
+}
+
+/* Shell surfaces */
+.console-panel {
+  border: 1px solid var(--ui-border);
+  background: var(--card);
+  border-radius: var(--radius);
+}
+.console-sidebar {
+  background: var(--console-sidebar);
+}
+.console-shell-header {
+  background: var(--background);
+  border-bottom: 1px solid var(--ui-border);
+}
+.console-nav-link {
+  position: relative;
+  transition: color 150ms, background-color 150ms, border-color 150ms;
+}
+.console-nav-link:hover {
+  background: var(--console-nav-hover);
+}
+.console-nav-link[aria-current='page'] {
+  background: var(--console-nav-active);
+  border-color: transparent;
+  color: var(--foreground);
+}
+/* The current page: a 2px accent edge on the inline-start side. */
+.console-nav-link[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.375rem;
+  inset-inline-start: 0;
+  width: 2px;
+  background: var(--primary);
+}
+/* A solid bordered surface for cards, drawers and menus (the name is kept from the frosted-glass days). */
+@utility app-glass {
+  @apply bg-card border border-border;
+}
+
+/* Reduced motion, one rule: no transition, no fade, no pulse, no smooth scrolling.
+   A spinner keeps turning: in a button or a panel it is the only sign that work is in progress, and a still one reads
+   as an icon. A spin that is decoration (the "running" status mark) opts out with motion-reduce:animate-none. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .animate-spin:not(.motion-reduce\:animate-none) {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+/* Toasts (vue-sonner) are a bordered surface on the theme tokens, without the library's shadow; the status is the
+   text and border colour. The leading :root outranks the library's own theme selectors whatever the stylesheet order. */
+:root [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--popover);
+  --normal-bg-hover: var(--accent);
+  --normal-border: var(--ui-border);
+  --normal-border-hover: var(--input);
+  --normal-text: var(--popover-foreground);
+  --success-bg: var(--popover);
+  --success-border: color-mix(in srgb, var(--success) 45%, var(--ui-border));
+  --success-text: var(--success);
+  --info-bg: var(--popover);
+  --info-border: color-mix(in srgb, var(--active) 45%, var(--ui-border));
+  --info-text: var(--active);
+  --warning-bg: var(--popover);
+  --warning-border: color-mix(in srgb, var(--warning) 45%, var(--ui-border));
+  --warning-text: var(--warning);
+  --error-bg: var(--popover);
+  --error-border: color-mix(in srgb, var(--danger) 45%, var(--ui-border));
+  --error-text: var(--danger);
+  --border-radius: var(--radius);
+}
+:root [data-sonner-toaster] [data-sonner-toast][data-styled='true'] { box-shadow: none; }
+:root [data-sonner-toaster] [data-sonner-toast][data-styled='true']:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+/* Motion: a toast fades in and out where it sits, in 150ms. The library slides it in over 400ms; here its transform is
+   only layout (the place in the stack, applied at once), so entering and leaving keep the resting offset. The last
+   selector of each rule repeats the library's most specific one (a removed toast behind the front one). */
+:root [data-sonner-toaster] [data-sonner-toast],
+:root [data-sonner-toaster] [data-sonner-toast] > *,
+:root [data-sonner-toaster] [data-sonner-toast][data-removed='true'][data-front='false'][data-swipe-out='false'][data-expanded='false'] {
+  transition: opacity 150ms;
+}
+:root [data-sonner-toaster] [data-sonner-toast]:not([data-mounted='true']),
+:root [data-sonner-toaster] [data-sonner-toast][data-removed='true'][data-swipe-out='false'][data-front='true'],
+:root [data-sonner-toaster] [data-sonner-toast][data-removed='true'][data-swipe-out='false'][data-front='false'][data-expanded='true'] {
+  --y: translateY(calc(var(--lift) * var(--offset, 0px)));
+}
+:root [data-sonner-toaster] [data-sonner-toast][data-removed='true'][data-front='false'][data-swipe-out='false'][data-expanded='false'] {
+  --y: translateY(calc(var(--lift-amount) * var(--toasts-before))) scale(calc(-1 * var(--toasts-before) * 0.05 + 1));
+}
+/* A toast dragged away follows the pointer; the release is as short as the fade. */
+:root [data-sonner-toaster] [data-sonner-toast][data-swipe-out='true'] { animation-duration: 150ms; }

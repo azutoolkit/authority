@@ -9,6 +9,7 @@
   {% for provider in providers %}<button type="submit" name="provider" value="{{ provider.name | e }}">Connect {{ provider.label | e }}</button>{% endfor %}
 </form>
 {% endif %}
+<p><a class="button" href="/ui/">{% if console %}Open the console{% else %}Manage your account{% endif %}</a></p>
 <p><a href="/device">Connect a device</a></p>
 <form action="/sign-out" method="post">{{ csrf_tag | safe }}<button type="submit">Sign out</button></form>
 {% endblock %}

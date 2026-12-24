@@ -55,3 +55,84 @@ jobs:
         run: crystal spec
       - name: Build
         run: shards build
+
+  console:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NUXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Check the types
+        run: pnpm typecheck
+      - name: Run the unit tests
+        run: pnpm test
+      - name: Build it with made-up data
+        run: pnpm generate
+        env:
+          NUXT_PUBLIC_MOCK_MODE: "true"
+      - name: Run the browser tests
+        run: pnpm exec playwright install --with-deps chromium && pnpm test:e2e --trace off
+
+  # The console on the real server: its content policy, its API and its sign-in
+  console-live:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: authority
+          POSTGRES_PASSWORD: authority
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U authority" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CC: cc -fuse-ld=lld
+      NUXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: postgres://authority:authority@localhost:5432/authority
+      REDIS_URL: redis://localhost:6379/0
+      E2E_LIVE_URL: http://localhost:4000
+      E2E_EMAIL: console@example.com
+      E2E_PASSWORD: a password for this run only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: 1.22.3
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev libevent-dev libssl-dev libxml2-dev libyaml-dev libgmp-dev lld
+      - name: Build the console
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile && pnpm deploy:local && pnpm exec playwright install --with-deps chromium
+      - name: Build the server
+        run: shards install --frozen && crystal build src/server.cr -o bin/authority
+      - name: Run the browser tests
+        run: |
+          AUTHORITY_ACCOUNT_PASSWORD="$E2E_PASSWORD" bin/authority accounts:create "$E2E_EMAIL" "Mia Laurent" --role super_admin
+          bin/authority > server.log 2>&1 &
+          timeout 30 sh -c 'until curl -fs localhost:4000/health > /dev/null; do sleep 0.5; done' || { cat server.log; exit 1; }
+          cd frontend && pnpm test:e2e --trace off --workers 1

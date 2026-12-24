@@ -11,4 +11,10 @@
 /tmp_contracts_*.cr
 /.azu_console_*.cr
 /.azu_console.cr
-/node_modules/
+node_modules/
+# the console: built from frontend/
+/public/ui/
+/frontend/.nuxt/
+/frontend/.output/
+/frontend/dist
+/frontend/test-results/

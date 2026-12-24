@@ -1,3 +1,12 @@
+# The console: static files, so nothing of Node is in the image that runs.
+FROM node:22-slim AS console
+WORKDIR /console
+RUN corepack enable
+COPY frontend/package.json frontend/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile --ignore-scripts
+COPY frontend .
+RUN pnpm nuxt prepare && pnpm generate
+
 # Build stage: the same packages the CI job installs, then a release build.
 FROM crystallang/crystal:1.22.3 AS build
 RUN apt-get update \
@@ -21,6 +30,7 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=build /app/bin/authority ./authority
 COPY --from=build /app/public ./public
+COPY --from=console /console/.output/public ./public/ui
 USER app
 
 # DATABASE_URL, REDIS_URL, AUTHORITY_URL, MAIL_URL, SESSION_SECRET and AUTHORITY_SECRETS_KEY are required:
