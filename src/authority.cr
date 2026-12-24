@@ -32,6 +32,7 @@ module Authority
       Azu::Handler::Logger.new,
       Azu::Handler::Rescuer.new,
       Azu::Handler::SecurityHeaders.new(content_security_policy: CONTENT_SECURITY_POLICY),
+      Console.new,
       Azu::Handler::Static.new(except: ["/templates"]),
       BrowserSession.new,
       API::Gate.new,

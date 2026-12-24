@@ -5,7 +5,12 @@
 *.pem
 *.key
 .shards
-node_modules
+**/node_modules
+frontend/.nuxt
+frontend/.output
+frontend/dist
+frontend/test-results
+public/ui
 public/hot
 public/build
 lib

@@ -6,7 +6,8 @@ module Authority
     end
 
     def render_html : String
-      view data: {"name" => @user.name, "email" => @user.email, "verified" => @user.email_verified?, "providers" => @providers}
+      view data: {"name" => @user.name, "email" => @user.email, "verified" => @user.email_verified?, "providers" => @providers,
+                  "console" => @user.role_level.console?}
     end
   end
 end
