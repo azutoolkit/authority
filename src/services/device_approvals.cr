@@ -1,0 +1,37 @@
+module Authority
+  # Lets a person who is signed in allow or refuse a device that shows a short code (RFC 8628).
+  class DeviceApprovals
+    # Codes a person may try in `WINDOW`: guessing somebody else's would take ages
+    ATTEMPTS = 10
+    WINDOW   = 15.minutes
+
+    def initialize(@user : User, @actor : Actor)
+    end
+
+    # The device that shows *code*, when it still waits for an answer.
+    def find(code : String) : DeviceCode?
+      Attempts.count!("device", @user.id, ATTEMPTS, WINDOW)
+      normalized = Authly::DeviceCode.normalize_user_code(code) || return
+      now = Azu::Clock.now
+      row = DeviceCode.where(user_code: normalized, approved_at: nil, denied_at: nil).where { expires_at > now }.first
+      row if row && Client.enabled(row.client_id)
+    end
+
+    # False when somebody decided already or the code expired in the meantime.
+    def decide(device : DeviceCode, allow : Bool) : Bool
+      client = Client.enabled(device.client_id) || return false
+      DeviceCode.transaction do
+        won = answer(device, allow ? :approved_at : :denied_at)
+        # In the same step, so that the device never holds a token without it
+        Consents.grant(@user, client, WordList.parse(device.scopes), @actor) if won && allow
+        won
+      end || false
+    end
+
+    private def answer(device : DeviceCode, column : Symbol) : Bool
+      now = Azu::Clock.now
+      Claim.won?(AuthorityDB.update.table(:device_codes).set({column => now, :user_id => @user.id} of Symbol => DB::Any)
+        .where(id: device.id!, approved_at: nil, denied_at: nil).where { device_codes.expires_at > now })
+    end
+  end
+end

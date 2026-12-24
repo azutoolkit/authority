@@ -6,6 +6,7 @@ module Authority
     USAGE = <<-TEXT
       Usage:
         authority                                          start the server
+        authority worker                                   send the mail and delete what has expired
         authority accounts:create EMAIL NAME [--role ROLE] make an account; ROLE is user, viewer, admin or super_admin
         authority accounts:role EMAIL ROLE                 change a role
         authority accounts:password EMAIL                  set a password and end the account's sessions
@@ -40,7 +41,7 @@ module Authority
     end
 
     # The arguments each task takes.
-    TASKS = {"help" => 0, "db:migrate" => 0, "accounts:create" => 2, "accounts:role" => 2, "accounts:password" => 1, "accounts:unlock" => 1}
+    TASKS = {"help" => 0, "worker" => 0, "db:migrate" => 0, "accounts:create" => 2, "accounts:role" => 2, "accounts:password" => 1, "accounts:unlock" => 1}
 
     private def dispatch(arguments : Array(String), role : String?) : Int32
       task = arguments.shift? || "help"
@@ -48,6 +49,7 @@ module Authority
       return usage("#{task} takes #{expected} arguments, got #{arguments.size}") unless arguments.size == expected
 
       case task
+      when "worker"            then work
       when "db:migrate"        then migrate
       when "accounts:create"   then create(arguments[0], arguments[1], role)
       when "accounts:role"     then change_role(arguments[0], arguments[1])
@@ -55,6 +57,11 @@ module Authority
       when "accounts:unlock"   then unlock(arguments[0])
       else                          say(USAGE)
       end
+    end
+
+    private def work : Int32
+      Authority.work
+      0
     end
 
     private def migrate : Int32

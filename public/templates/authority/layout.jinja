@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Authority</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/auth.css">
+</head>
+<body>
+  <main class="panel">
+    <p class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 4.8 3.3 8.4 8 10 4.7-1.6 8-5.2 8-10v-6z"/><circle cx="12" cy="10" r="2"/><path d="M12 12v4"/></svg> Authority</p>
+    {% if flash.error %}<p class="message error" role="alert">{{ flash.error | e }}</p>{% endif %}
+    {% if flash.notice %}<p class="message notice" role="status">{{ flash.notice | e }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

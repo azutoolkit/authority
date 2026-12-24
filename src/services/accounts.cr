@@ -69,15 +69,17 @@ module Authority
       user
     end
 
-    # Sets a password and ends the account's other sessions: whoever knew the old one is out.
+    # Sets a password, ends the account's other sessions and refuses the tokens applications hold for it: whoever knew
+    # the old one is out.
     def set_password(user : User, password : String, keep : UserSession? = nil) : User
       manage!(user) unless own?(user)
       Passwords.check(password, user.email, user.name)
 
       Audit.critical("user.password", @actor, Audit::Target.user(user)) do
         User.transaction do
-          user.update_columns(password_digest: Passwords.digest(password), password_changed_at: Azu::Clock.now,
-            failed_sign_ins: 0, locked_until: nil, updated_at: Azu::Clock.now)
+          now = Azu::Clock.now
+          user.update_columns(password_digest: Passwords.digest(password), password_changed_at: now, tokens_valid_from: now,
+            failed_sign_ins: 0, locked_until: nil, updated_at: now)
           Sessions.revoke_all(user, except: keep)
         end
       end

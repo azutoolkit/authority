@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#fafafa;color:#09090b;font:15px/1.6 -apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+  <div style="max-width:480px;margin:0 auto;padding:24px;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px">
+    <p style="margin-top:0">Hello {{ name | e }},</p>
+    {% block content %}{% endblock %}
+    <p style="margin-bottom:0;color:#52525b;font-size:13px">Sent by {{ server | e }}.</p>
+  </div>
+</body>
+</html>

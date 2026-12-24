@@ -1,0 +1,10 @@
+{% extends "authority/layout.jinja" %}
+{% block title %}Connect a device{% endblock %}
+{% block content %}
+<div><h1>Connect a device</h1><p class="lead">Type the code your device shows. Only do this for a device in front of you.</p></div>
+<form class="stack" action="/device" method="post">
+  {{ csrf_tag | safe }}
+  <label>Code <input class="code" name="user_code" value="{{ user_code | e }}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH" required maxlength="20" autofocus></label>
+  <button class="primary" type="submit">Continue</button>
+</form>
+{% endblock %}

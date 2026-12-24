@@ -1,0 +1,19 @@
+{% extends "authority/layout.jinja" %}
+{% block title %}Confirm your address{% endblock %}
+{% block content %}
+{% if token != "" %}
+<div><h1>Confirm your address</h1><p class="lead">One click and you are done.</p></div>
+{% else %}
+<div><h1>Confirm your address</h1><p class="lead">We sent a link to {{ email | e }}. Open it, then come back here.</p></div>
+{% endif %}
+<form class="stack" action="/verify-email" method="post">
+  {{ csrf_tag | safe }}
+  <input type="hidden" name="token" value="{{ token | e }}">
+  <input type="hidden" name="return_to" value="{{ return_to | e }}">
+  <button class="primary" type="submit">{% if token != "" %}Confirm{% else %}Send another link{% endif %}</button>
+</form>
+{% if token == "" %}
+<p class="foot"><a href="{{ return_to | e }}">I have confirmed it</a></p>
+<form action="/sign-out" method="post">{{ csrf_tag | safe }}<button type="submit">Sign out</button></form>
+{% endif %}
+{% endblock %}

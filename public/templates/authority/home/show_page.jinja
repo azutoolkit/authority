@@ -1,0 +1,14 @@
+{% extends "authority/layout.jinja" %}
+{% block title %}Your account{% endblock %}
+{% block content %}
+<div><h1>{{ name | e }}</h1><p class="lead">Signed in as {{ email | e }}.</p></div>
+{% if not verified %}<p><a href="/verify-email">Confirm your address</a> to use it with applications.</p>{% endif %}
+{% if providers | length > 0 %}
+<form class="stack" action="/sign-in/with" method="post">
+  {{ csrf_tag | safe }}
+  {% for provider in providers %}<button type="submit" name="provider" value="{{ provider.name | e }}">Connect {{ provider.label | e }}</button>{% endfor %}
+</form>
+{% endif %}
+<p><a href="/device">Connect a device</a></p>
+<form action="/sign-out" method="post">{{ csrf_tag | safe }}<button type="submit">Sign out</button></form>
+{% endblock %}

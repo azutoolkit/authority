@@ -74,6 +74,9 @@ Read it there instead of answering from memory: these libraries change between r
 | `src/requests/` | Input contracts: `Azu::Request` structs with `validate` |
 | `src/pages/` and `public/templates/` | Response pages and their Jinja templates |
 | `src/services/` | Business logic the endpoints call |
+| `src/oauth/` | How Authly is configured, and its stores on PostgreSQL and Redis |
+| `src/middleware/` | The browser's session, `OAuthHandler` (in front of `Authly::Handler`), refusals as responses |
+| `src/mailers/` | Mail. It is queued, and sent by the worker: `authority worker` (also in development) |
 | `src/models/` | CQL models (`CQL::ActiveRecord::Model`) |
 | `src/db/schema.cr`, `src/db/migrations/` | Table declarations and timestamped migrations |
 | `src/cli/` | The tasks of the `authority` binary: `accounts:create`, `accounts:role`, ... |
@@ -108,6 +111,13 @@ This is a server that other applications trust to say who someone is. On top of 
 - **Say the same thing for every failed sign-in**: a message, a status or a delay must not tell whether an account exists.
 - A service refuses with a `Refusal` (`Invalid`, `Forbidden`, `Conflict`, `NotFound`), whose message may be shown.
   Any other exception is a fault.
+- **Authly answers the protocol** (`/oauth/*`, `/.well-known/*`). Do not write an endpoint for something it serves: change
+  `src/oauth/configuration.cr`, or `src/middleware/oauth_handler.cr` for what must happen before it.
+- **What may happen once is claimed with one `UPDATE`** (`Claim.won?`): a code, a mailed link, a device decision. A model's
+  `update_all` reads the keys first, so two requests can both believe they won.
+- Redirect with `Redirects.send` in a handler (`HTTP::Server::Response#redirect` encodes the address a second time) and with
+  `ReturnPath` for an address that came from the browser.
+- The pages work without JavaScript, and the content security policy allows none. Form writes carry `_csrf`.
 - Names used for sorting and paging are ULID keys (`Model(String)`); foreign keys are `String` too.
 - The specs need PostgreSQL and Redis, and empty the database named by `.env.test`.
 - A bug fix comes with a spec that fails without it.

@@ -1,0 +1,13 @@
+{% extends "authority/layout.jinja" %}
+{% block title %}Set a new password{% endblock %}
+{% block content %}
+<div><h1>Set a new password</h1><p class="lead">This signs you out everywhere else.</p></div>
+<form class="stack" action="/reset-password" method="post">
+  {{ csrf_tag | safe }}
+  <input type="hidden" name="token" value="{{ token | e }}">
+  <label>Email <input type="email" value="{{ email | e }}" autocomplete="username" readonly></label>
+  <label>New password <input type="password" name="password" autocomplete="new-password" required minlength="{{ password_min_length }}" autofocus>
+    <span class="hint">At least {{ password_min_length }} characters.</span></label>
+  <button class="primary" type="submit">Set the password</button>
+</form>
+{% endblock %}

@@ -1,0 +1,38 @@
+module Authority::OAuth
+  # Devices waiting for a person. The device's own code is kept as a digest; the short code a person types is not a
+  # secret on its own, because only someone who is signed in can use it (`DeviceApprovals`).
+  class DeviceCodeDirectory
+    include Authly::DeviceCodeStore
+
+    def store(device_code : String, data : Authly::DeviceCodeData)
+      DeviceCode.new(data.client_id, Digests.of(device_code), data.user_code, data.scope, data.interval, data.expires_at).save!
+    end
+
+    # nil once it expired, and when the account that allowed it may no longer be used.
+    def fetch(device_code : String) : Authly::DeviceCodeData?
+      row = DeviceCode.find_by(device_digest: Digests.of(device_code)) || return
+      return if row.expires_at <= Azu::Clock.now
+      approved_at, user_id = row.approved_at, row.user_id
+      return if approved_at && user_id && !Consents.stands?(user_id, row.client_id, approved_at)
+
+      Authly::DeviceCodeData.new(device_code, row.user_code, row.client_id, row.scopes, row.expires_at, row.poll_interval,
+        verified: !approved_at.nil?, user_id: user_id, last_polled_at: row.last_polled_at, denied: !row.denied_at.nil?)
+    end
+
+    # Authly's own approval page asks this; ours takes its place.
+    def fetch_by_user_code(user_code : String) : Authly::DeviceCodeData?
+      nil
+    end
+
+    # Called at every poll with what was read before it. Only the pace is written: the decision may have been made in
+    # between, and writing it back would undo it.
+    def update(device_code : String, data : Authly::DeviceCodeData)
+      DeviceCode.where(device_digest: Digests.of(device_code))
+        .update_all(last_polled_at: data.last_polled_at, poll_interval: data.interval)
+    end
+
+    def delete(device_code : String)
+      DeviceCode.where(device_digest: Digests.of(device_code)).delete_all
+    end
+  end
+end

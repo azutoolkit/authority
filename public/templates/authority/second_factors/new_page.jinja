@@ -1,0 +1,13 @@
+{% extends "authority/layout.jinja" %}
+{% block title %}Enter a code{% endblock %}
+{% block content %}
+<div><h1>Enter a code</h1><p class="lead">Open your authenticator app and type the six digits for {{ email | e }}.</p></div>
+<form class="stack" action="/sign-in/code" method="post">
+  {{ csrf_tag | safe }}
+  <input type="hidden" name="return_to" value="{{ return_to | e }}">
+  <label>Code <input class="code" name="code" autocomplete="one-time-code" spellcheck="false" autocapitalize="none" required maxlength="40" autofocus>
+    <span class="hint">Without your phone, type one of your recovery codes.</span></label>
+  <button class="primary" type="submit">Continue</button>
+</form>
+<p class="foot"><a href="/sign-in">Use another account</a></p>
+{% endblock %}

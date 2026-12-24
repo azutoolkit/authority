@@ -17,6 +17,8 @@ module Authority
     property locked_until : Time?
     property password_changed_at : Time?
     property last_signed_in_at : Time?
+    # Tokens issued before this moment are no longer honoured
+    property tokens_valid_from : Time?
     property created_at : Time?
     property updated_at : Time?
 
