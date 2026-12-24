@@ -15,6 +15,7 @@ module Authority
     def self.record(action : String, actor : Actor, target : Target? = nil, outcome : String = "ok",
                     detail : NamedTuple? = nil) : Nil
       write(action, actor, target, outcome, detail)
+      tell_developers(action, outcome)
     rescue error : DB::Error | CQL::Error | IO::Error
       Log.error(exception: error) { "audit event #{action} could not be written" }
     end
@@ -55,6 +56,12 @@ module Authority
       event.detail = JSON.parse(detail.to_json) if detail
       event.save!
       event
+    end
+
+    # The Sessions view of `azu dev`. It takes no names, and nothing outside development.
+    private def self.tell_developers(action : String, outcome : String) : Nil
+      return unless event = {"session.sign_in" => "sign-in", "session.sign_out" => "sign-out"}[action]?
+      Azu::Dev::IntegrationEvents.session(event, outcome == "ok" ? "accepted" : "rejected")
     end
 
     private def self.settle(event : AuditEvent, outcome : String) : Nil

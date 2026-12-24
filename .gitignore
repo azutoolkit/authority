@@ -18,3 +18,4 @@ node_modules/
 /frontend/.output/
 /frontend/dist
 /frontend/test-results/
+/.env.compose

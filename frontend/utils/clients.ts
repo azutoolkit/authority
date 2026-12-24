@@ -57,5 +57,6 @@ export const grantLabel = (name: string) => ({
   authorization_code: 'Sign in with a browser',
   refresh_token: 'Stay signed in',
   'urn:ietf:params:oauth:grant-type:device_code': 'Sign in from a device',
+  'urn:ietf:params:oauth:grant-type:token-exchange': 'Act for people',
   client_credentials: 'Act for itself',
 })[name] ?? name

@@ -151,3 +151,41 @@ jobs:
       - name: Show what the server and the worker said
         if: failure()
         run: tail -n 200 server.log worker.log
+
+  # What `docs/tutorials/first-application.md` and `docs/how-to/run-with-docker-compose.md` say, on the real image
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      COMPOSE: docker compose --env-file .env.compose --profile mailbox
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write the settings
+        run: |
+          {
+            echo "AUTHORITY_URL=http://localhost:4000"
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "SESSION_SECRET=$(openssl rand -hex 32)"
+            echo "AUTHORITY_SECRETS_KEY=$(openssl rand -hex 32)"
+            echo "MAIL_URL=smtp://mailbox:1025?tls=none"
+          } > .env.compose
+      - name: Build the image
+        run: $COMPOSE build server
+      - name: Refuse to start without the secrets
+        run: |
+          if docker run --rm authority:2.0.0 > refused.log 2>&1; then echo "it started"; exit 1; fi
+          grep -E "SESSION_SECRET|AUTHORITY_SECRETS_KEY|AUTHORITY_URL" refused.log
+      - name: Start everything
+        run: $COMPOSE up -d --wait --wait-timeout 180
+      - name: Make an account and mail it a link
+        run: |
+          $COMPOSE exec -T -e AUTHORITY_ACCOUNT_PASSWORD="a password for this run only" server ./authority accounts:create ada@example.com "Ada Lovelace"
+          curl -fsS localhost:4000/ready
+          curl -fsS localhost:4000/ui/ | grep -q "/ui/_nuxt/"
+          curl -fsS -c jar localhost:4000/forgot-password > page.html
+          token=$(grep -o 'name="_csrf" value="[^"]*"' page.html | cut -d'"' -f4)
+          curl -fsS -b jar -c jar -o /dev/null --data-urlencode "_csrf=$token" --data-urlencode "email=ada@example.com" localhost:4000/forgot-password
+          timeout 60 sh -c 'until curl -fsS localhost:8025/api/v1/messages | grep -q ada@example.com; do sleep 1; done'
+      - name: Show what they said
+        if: failure()
+        run: $COMPOSE ps -a; $COMPOSE logs --tail 100

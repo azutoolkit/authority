@@ -210,7 +210,9 @@ describe "OAuth" do
       first = json(exchange(client, secret, code_for(Factory.user, client)))["refresh_token"].as_s
       second = json(refresh(client, secret, first))["refresh_token"].as_s
       second.should_not eq first
-      refresh(client, secret, first).status_code.should eq 400
+      refused = refresh(client, secret, first)
+      refused.status_code.should eq 400
+      json(refused)["error"].should eq "invalid_grant" # what tells an application to ask for a new sign-in
       refresh(client, secret, second).status_code.should eq 400
     end
 

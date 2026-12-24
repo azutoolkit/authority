@@ -87,6 +87,7 @@ module Authority
   def self.dev_handlers : Array(HTTP::Handler)
     return [] of HTTP::Handler unless Azu::CONFIG.env.development?
 
+    Azu::Dev::IntegrationEvents.sessions("cookie") # turns on the Sessions view of `azu dev`
     handlers = [Azu::Handler::DevDashboard.new] of HTTP::Handler
     if monitor = Azu::CONFIG.performance_monitor
       handlers << monitor
