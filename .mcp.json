@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "azu": {
+      "command": "azu-mcp",
+      "args": [
+        "serve"
+      ]
+    }
+  }
+}

@@ -1,14 +1,9 @@
 require "./authority"
+require "./db/migrate"
+require "./cli/command_line"
 
-# Run CQL migrations
-AuthorityDB.migrator.up
+exit Authority::CommandLine.run(ARGV) unless ARGV.empty?
 
-# Initialize default settings if they don't exist
-Authority::SettingsService.initialize_defaults
-
-# Warm up caches in background (non-blocking)
-Authority::ClientCacheService.warm_async
-
-# Start your server
-# Add Handlers to your App Server
-Authority.start Authority::HANDLERS
+Authority::Settings.check_environment
+Authority.migrate!
+Authority.start Authority.handlers

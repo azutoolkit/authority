@@ -1,35 +1,33 @@
 name: authority
-version: 1.4.5
-license: MIT
+version: 2.0.0
+description: |
+  OAuth 2.1 and OpenID Connect server with an operator console, built on Azu, CQL and Authly.
+
 authors:
   - Elias Perez <eliasjpr@gmail.com>
+
+crystal: '>= 1.22.1'
+license: MIT
+
 targets:
   authority:
-    main: ./src/server.cr
+    main: src/server.cr
+
 dependencies:
   azu:
     github: azutoolkit/azu
-    version: ~> 0.5.31
-  session:
-    github: azutoolkit/session
+    version: ~> 1.19
   cql:
     github: azutoolkit/cql
+    version: ~> 1.2
+  redis:
+    github: stefanwille/crystal-redis
+    version: ~> 2.9.0
   pg:
     github: will/crystal-pg
-    branch: master
-  authly:
-    github: azutoolkit/authly
-    version: ~> 1.2.7
-  datadog:
-    github: jgaskins/datadog
-  email:
-    github: arcage/crystal-email
-    version: ~> 0.7.0
+    version: ~> 0.31.0
+
 development_dependencies:
-  faker:
-    github: askn/faker
-  flux:
-    github: azutoolkit/flux
-    version: 0.1.7
   ameba:
     github: crystal-ameba/ameba
+    version: ~> 1.7.0

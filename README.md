@@ -1,3 +1,6 @@
+> **2.0 is being written.** The source on this branch is a new server on Azu 1.x, CQL and Authly 2.x; this page and `docs/`
+> still describe 1.4.5 and are replaced before 2.0.0 is released. 1.4.5 stays available as a tag.
+
 <p align="center">
   <img src="https://user-images.githubusercontent.com/1685772/141647649-241cff93-a5dc-4e6a-9695-ff4b9e6a51d4.png" alt="Authority Logo" width="400"/>
 </p>

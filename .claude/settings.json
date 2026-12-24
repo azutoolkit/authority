@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "azutoolkit": {
+      "source": { "source": "github", "repo": "azutoolkit/ai-skills" }
+    }
+  },
+  "enabledPlugins": {
+    "azutoolkit@azutoolkit": true
+  }
+}
