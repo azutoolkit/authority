@@ -1,0 +1,59 @@
+# Authority with everything it needs, for trying it out or for one machine. docs/how-to/run-with-docker-compose.md
+#   docker compose up -d --build
+# Reads .env.compose, which holds the secrets (never commit it).
+name: authority
+
+x-authority: &authority
+  image: authority:2.0.0
+  build: .
+  env_file: .env.compose
+  environment: &environment
+    DATABASE_URL: postgres://authority:${POSTGRES_PASSWORD:?run compose with --env-file .env.compose}@postgres:5432/authority
+    REDIS_URL: redis://redis:6379/0
+  restart: unless-stopped
+
+services:
+  server:
+    <<: *authority
+    ports:
+      # This machine only. A proxy with a certificate belongs in front of it
+      - "127.0.0.1:${AUTHORITY_PORT:-4000}:4000"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  # Sends the mail, makes the changes agents were allowed, deletes what has expired
+  worker:
+    <<: *authority
+    command: ["./authority", "worker"]
+    # It answers no requests, so there is nothing for the image's check to ask
+    healthcheck: { disable: true }
+    depends_on:
+      server: { condition: service_healthy }
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: authority
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U authority"], interval: 5s, timeout: 5s, retries: 10 }
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    # What waits here must survive a restart: queued mail, changes that wait for a person
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis:/data"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 5s, retries: 10 }
+    restart: unless-stopped
+
+  # Catches the mail instead of sending it: docker compose --profile mailbox up -d, then http://localhost:8025
+  mailbox:
+    image: axllent/mailpit:v1.27
+    profiles: [mailbox]
+    ports: ["127.0.0.1:8025:8025"]
+
+volumes:
+  postgres:
+  redis:

@@ -81,6 +81,8 @@ Read it there instead of answering from memory: these libraries change between r
 | `src/mailers/` | Mail. It is queued, and sent by the worker: `authority worker` (also in development) |
 | `src/models/` | CQL models (`CQL::ActiveRecord::Model`) |
 | `src/db/schema.cr`, `src/db/migrations/` | Table declarations and timestamped migrations |
+| `docs/` | The documentation, listed in `docs/SUMMARY.md`. A change of behaviour changes its page too |
+| `config/jobs.yml` | The queues, for `azu dev` and `azu jobs:status` |
 | `src/cli/` | The tasks of the `authority` binary: `accounts:create`, `accounts:role`, ... |
 | `spec/` | Specs, mirroring `src/` |
 

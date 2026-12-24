@@ -10,7 +10,7 @@ shards:
 
   azu:
     git: https://github.com/azutoolkit/azu.git
-    version: 1.25.2
+    version: 1.25.3
 
   bindata:
     git: https://github.com/spider-gazelle/bindata.git
@@ -18,7 +18,7 @@ shards:
 
   cql:
     git: https://github.com/azutoolkit/cql.git
-    version: 1.2.6
+    version: 1.2.7
 
   crinja:
     git: https://github.com/straight-shoota/crinja.git

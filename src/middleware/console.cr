@@ -12,9 +12,9 @@ module Authority
     ASSETS = "#{PREFIX}/_nuxt/"
     CACHED = "public, max-age=31536000, immutable"
 
-    # Not the ones from a file, and not data, which is never run
     # The style that reka-ui's SelectViewport writes into the page to hide the scrollbar of a list of choices
-    LIST_STYLE    = "'sha256-60LHlRjW/B3CtzIoE/Lf1/NEDvko9efWMFaGVhHu/cs='"
+    LIST_STYLE = "'sha256-60LHlRjW/B3CtzIoE/Lf1/NEDvko9efWMFaGVhHu/cs='"
+    # Not the ones from a file, and not data, which is never run
     INLINE_SCRIPT = /<script(?![^>]*\b(?:src=|application\/json))[^>]*>(.*?)<\/script>/m
 
     # The document, with the policy that fits the scripts in it.

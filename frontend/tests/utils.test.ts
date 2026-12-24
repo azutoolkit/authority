@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { auditFilter } from '~/utils/audit'
-import { CLIENT_KINDS, clientForm, clientInput } from '~/utils/clients'
+import { CLIENT_KINDS, clientForm, clientInput, grantLabel } from '~/utils/clients'
+import { createMockDriver } from '~/services/api/mockDriver'
 import { formatBrowser, formatDuration, formatMethods, formatRelative, lines } from '~/utils/format'
 import { mergeQuery, readQuery } from '~/utils/query'
 import { signInAddress } from '~/utils/signIn'
@@ -44,4 +45,9 @@ it('sends an application as the server reads it', () => {
   expect(input).toMatchObject({ name: 'Notes', description: null, redirect_uris: ['https://a.example/cb', 'https://b.example/cb'], post_logout_redirect_uris: [] })
   // An application without a secret cannot act for itself
   expect(CLIENT_KINDS.filter((kind) => !kind.confidential && (kind.grant_types as readonly string[]).includes('client_credentials'))).toEqual([])
+})
+
+it('names every grant in words', async () => {
+  const api = createMockDriver({ delay: 0 })
+  for (const { name } of await api.clients.grantTypes()) expect(grantLabel(name)).not.toBe(name)
 })
