@@ -130,10 +130,17 @@ jobs:
         run: pnpm install --frozen-lockfile && pnpm deploy:local && pnpm exec playwright install --with-deps chromium
       - name: Build the server
         run: shards install --frozen && shards build
+      - name: Make the keys that the server and the worker share
+        run: |
+          echo "SESSION_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "AUTHORITY_SECRETS_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - name: Run the browser tests
         run: |
           AUTHORITY_ACCOUNT_PASSWORD="$E2E_PASSWORD" bin/authority accounts:create "$E2E_EMAIL" "Mia Laurent" --role super_admin
           bin/authority > server.log 2>&1 &
           bin/authority worker > worker.log 2>&1 &
-          timeout 30 sh -c 'until curl -fs localhost:4000/health > /dev/null; do sleep 0.5; done' || { cat server.log; exit 1; }
+          timeout 30 sh -c 'until curl -fs localhost:4000/health > /dev/null; do sleep 0.5; done' || { cat server.log worker.log; exit 1; }
           cd frontend && pnpm test:e2e --trace off --workers 1
+      - name: Show what the server and the worker said
+        if: failure()
+        run: tail -n 200 server.log worker.log
