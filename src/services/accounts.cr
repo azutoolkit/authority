@@ -40,14 +40,16 @@ module Authority
       user
     end
 
-    # Ends every session of the account and refuses its sign-ins until `enable`.
+    # Ends every session of the account and refuses its sign-ins until `enable`. The tokens applications hold for it stay
+    # refused after that too.
     def disable(user : User) : User
       manage!(user)
       raise Forbidden.new("You cannot disable your own account") if own?(user)
 
       Audit.critical("user.disable", @actor, Audit::Target.user(user)) do
         guard_last_super_admin(user) do
-          user.update_columns(disabled_at: Azu::Clock.now, updated_at: Azu::Clock.now)
+          now = Azu::Clock.now
+          user.update_columns(disabled_at: now, tokens_valid_from: now, updated_at: now)
           Sessions.revoke_all(user)
         end
       end

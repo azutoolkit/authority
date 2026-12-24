@@ -21,6 +21,11 @@ describe Authority::PasswordSignIn do
     Factory.events("session.sign_in").compact_map(&.detail.try(&.["reason"].as_s)).should eq ["unknown_account", "wrong_password", "disabled"]
   end
 
+  it "does not write a password that was typed as an email to the log" do
+    expect_raises(Authority::SignInRefused) { sign_in("hunter2 and more") }
+    Factory.events("session.sign_in").map(&.target_name).should eq ["(not an address)"]
+  end
+
   it "has no password for an account made without one" do
     Factory.user(email: "social@example.com", password: nil)
     expect_raises(Authority::SignInRefused) { sign_in("social@example.com", "") }

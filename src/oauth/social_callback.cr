@@ -58,11 +58,12 @@ module Authority
       end
       raise Forbidden.new("No account here is connected to that #{label(profile)} account") unless Settings.social_sign_up?
       raise Conflict.new("#{label(profile)} did not share an email address, which an account here needs") unless email
+      # Or anybody could wait here with the address of somebody who has not come yet
+      raise Conflict.new("#{label(profile)} does not say that #{email} is yours. Make an account with a password, then connect #{label(profile)} to it.") unless profile.email_verified?
 
       name = profile.name.presence || profile.nickname.presence || email.partition('@').first
-      user = Accounts.new(@context.actor).create(email, name[0, 100], verified: profile.email_verified?)
+      user = Accounts.new(@context.actor).create(email, name[0, 100], verified: true)
       attach(user, profile)
-      Registrations.new(@context.actor).send_verification(user)
       user
     end
 

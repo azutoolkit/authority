@@ -28,7 +28,7 @@ module Authority
       return false if user.nil? || !user.enabled? || before?(issued_at, user.tokens_valid_from)
       consent = Consent.find_by(user_id: user_id, client_id: client_id, revoked_at: nil)
       return false if consent.nil? || before?(issued_at, consent.granted_at)
-      !Client.enabled(client_id).nil?
+      Client.enabled(client_id).try(&.honours?(issued_at)) || false
     end
 
     # Tokens carry whole seconds.

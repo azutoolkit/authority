@@ -80,6 +80,17 @@ describe "Accounts of people" do
       browser.sign_in(user, "a new long password").location.should eq "/"
     end
 
+    it "take the account from whoever made it before the address was confirmed" do
+      user = Factory.user
+      user.update_columns(email_verified_at: nil)
+      Authority::Identity.new(user.id!, "github", "4242", "other@example.com").save!
+      browser = Browser.new
+      browser.submit("/forgot-password", {"email" => user.email})
+      browser.submit(Mailbox.link, {"password" => "a new long password"})
+      Authority::Identity.where(user_id: user.id!).exists?.should be_false
+      Authority::User.find!(user.id!).email_verified?.should be_true
+    end
+
     it "answer the same for an address nobody has, and send nothing" do
       browser = Browser.new
       browser.submit("/forgot-password", {"email" => "nobody@example.com"}).location.should eq "/sign-in"

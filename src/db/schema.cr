@@ -66,6 +66,7 @@ AuthorityDB = Azu::CQL.schema :authority_db do
     text :scopes
     text :created_by, null: true
     timestamp :disabled_at, null: true
+    timestamp :tokens_valid_from, null: true
     timestamps
     check "(confidential = (secret_digest IS NOT NULL))", name: "clients_secret_when_confidential"
     index [:name]
