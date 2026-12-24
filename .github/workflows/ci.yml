@@ -53,6 +53,13 @@ jobs:
         run: crystal run lib/ameba/bin/ameba.cr -- src
       - name: Run the specs
         run: crystal spec
+      - name: Use one code and one refresh token many times at once, in simulated universes
+        run: |
+          crystal build spec/sim/single_use.cr -Dazu_sim -o single_use_sim
+          ./single_use_sim --seeds 50
+          ./single_use_sim --seeds 25 --chaos
+          # A store with the mistake must be caught, or the simulation shows nothing
+          if RACY=1 ./single_use_sim --seeds 50; then exit 1; fi
       - name: Build
         run: shards build
 
