@@ -10,6 +10,7 @@ module Authority::API
     struct IndexEndpoint
       include Azu::Endpoint(NoInput, Azu::Response::Json(Items(ScopeView)))
       include Served
+      mcp_tool "scopes_list", description: "List what applications may ask people for"
 
       def call : Azu::Response::Json(Items(ScopeView))
         standard = Authority::Scopes::STANDARD.map { |name, text| ScopeView.new(name, text) }

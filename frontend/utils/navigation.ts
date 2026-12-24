@@ -1,4 +1,4 @@
-import { AppWindow, Fingerprint, KeyRound, LayoutDashboard, MonitorSmartphone, ScrollText, Settings, UserRound, Users } from 'lucide-vue-next'
+import { AppWindow, Bot, Fingerprint, KeyRound, LayoutDashboard, MonitorSmartphone, ScrollText, Settings, UserRound, Users } from 'lucide-vue-next'
 import type { Component } from 'vue'
 
 export interface Destination {
@@ -18,6 +18,7 @@ export const DESTINATIONS: Destination[] = [
   { to: '/scopes', label: 'Scopes', icon: KeyRound },
   { to: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
   { to: '/consents', label: 'Permissions', icon: Fingerprint },
+  { to: '/agents', label: 'Agents', icon: Bot },
   { to: '/audit', label: 'Audit log', icon: ScrollText },
   { to: '/settings', label: 'Settings', icon: Settings },
   { to: '/account', label: 'Your account', icon: UserRound, section: 'You', own: true },

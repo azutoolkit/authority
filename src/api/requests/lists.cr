@@ -37,6 +37,13 @@ module Authority::API
     getter user_id : String?
   end
 
+  struct AgentTokenListRequest
+    include Azu::Request
+    include Paged
+
+    getter user_id : String?
+  end
+
   struct ConsentListRequest
     include Azu::Request
     include Paged

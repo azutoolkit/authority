@@ -22,6 +22,8 @@ export const AUDIT_ACTIONS = [
   { value: 'mfa.', label: 'Second factors' },
   { value: 'client.', label: 'Applications' },
   { value: 'consent.', label: 'Permissions' },
+  { value: 'agent_request.', label: 'Decisions about agents' },
+  { value: 'agent_token.', label: 'Tokens of agents' },
   { value: 'scope.', label: 'Scopes' },
   { value: 'setting.', label: 'Settings' },
   { value: 'identity_provider.', label: 'Sign-in providers' },

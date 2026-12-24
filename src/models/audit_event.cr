@@ -8,6 +8,9 @@ module Authority
     property actor_type : String
     property actor_id : String?
     property actor_name : String?
+    # The agent that did it for the actor
+    property agent_id : String?
+    property agent_name : String?
     property target_type : String?
     property target_id : String?
     property target_name : String?

@@ -129,7 +129,7 @@ jobs:
         working-directory: frontend
         run: pnpm install --frozen-lockfile && pnpm deploy:local && pnpm exec playwright install --with-deps chromium
       - name: Build the server
-        run: shards install --frozen && crystal build src/server.cr -o bin/authority
+        run: shards install --frozen && shards build
       - name: Run the browser tests
         run: |
           AUTHORITY_ACCOUNT_PASSWORD="$E2E_PASSWORD" bin/authority accounts:create "$E2E_EMAIL" "Mia Laurent" --role super_admin

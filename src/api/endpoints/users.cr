@@ -3,6 +3,7 @@ module Authority::API
     struct IndexEndpoint
       include Azu::Endpoint(UserListRequest, Azu::Response::Json(Page(UserView)))
       include Served
+      mcp_tool "users_list", description: "List the accounts, newest first"
 
       def call : Azu::Response::Json(Page(UserView))
         json(page_of(found, user_list_request) { |users| UserView.list(users) })
@@ -30,9 +31,12 @@ module Authority::API
     struct CreateEndpoint
       include Azu::Endpoint(UserCreateRequest, Azu::Response::Json(UserView))
       include Served
+      mcp_tool "users_invite", description: "Make an account with the role user and mail its owner an invitation",
+        confirm: true, task: true
 
       def call : Azu::Response::Json(UserView)
         form = user_create_request
+        raise Forbidden.new("An agent invites people with the role user; a person gives them another") if agent && form.role != "user"
         user = Accounts.new(actor).invite(form.email, form.name, role(form.role))
         status 201
         json(UserView.of(user))
@@ -42,6 +46,7 @@ module Authority::API
     struct ShowEndpoint
       include Azu::Endpoint(NoInput, Azu::Response::Json(UserView))
       include Served
+      mcp_tool "users_show", description: "Show an account"
 
       def call : Azu::Response::Json(UserView)
         json(UserView.of(account))
@@ -98,6 +103,7 @@ module Authority::API
     struct UnlockEndpoint
       include Azu::Endpoint(NoInput, Azu::Response::Json(UserView))
       include Served
+      mcp_tool "users_unlock", description: "Unlock an account that is locked after wrong passwords", confirm: true, task: true
 
       def call : Azu::Response::Json(UserView)
         json(UserView.of(Accounts.new(actor).unlock(account)))
@@ -128,6 +134,7 @@ module Authority::API
     struct EndSessionsEndpoint
       include Azu::Endpoint(NoInput, Azu::Response::Json(EndedView))
       include Served
+      mcp_tool "users_end_sessions", description: "Sign an account out everywhere", confirm: true, task: true
 
       def call : Azu::Response::Json(EndedView)
         json(EndedView.new(Accounts.new(actor).end_sessions(account)))
@@ -137,6 +144,7 @@ module Authority::API
     struct IdentitiesEndpoint
       include Azu::Endpoint(NoInput, Azu::Response::Json(Items(IdentityView)))
       include Served
+      mcp_tool "users_identities", description: "List the other providers an account signs in with"
 
       def call : Azu::Response::Json(Items(IdentityView))
         identities = Identity.where(user_id: account.id!).order_by(provider: :asc).all

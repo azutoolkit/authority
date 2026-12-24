@@ -21,7 +21,7 @@ const page = (type: string | null, id: string | null) => (id && type === 'user' 
   <DataTable :columns="COLUMNS" :rows="events" :loading="loading" label="Audit events" :empty="empty" :empty-icon="ScrollText">
     <template #cell-time="{ row }"><time class="text-muted-foreground" :datetime="row.created_at ?? undefined" :title="formatDateTime(row.created_at)">{{ formatRelative(row.created_at, now) }}</time></template>
     <template #cell-action="{ row }"><span class="font-mono text-xs">{{ row.action }}</span></template>
-    <template #cell-actor="{ row }"><span class="whitespace-nowrap">{{ row.actor_name ?? row.actor_type }}</span></template>
+    <template #cell-actor="{ row }"><span class="whitespace-nowrap">{{ row.actor_name ?? row.actor_type }}</span><span v-if="row.agent_name" class="block whitespace-nowrap text-xs text-muted-foreground">through {{ row.agent_name }}</span></template>
     <template #cell-target="{ row }">
       <NuxtLink v-if="page(row.target_type, row.target_id)" :to="page(row.target_type, row.target_id)!" class="whitespace-nowrap underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-foreground">{{ row.target_name ?? row.target_id }}</NuxtLink>
       <span v-else class="whitespace-nowrap">{{ row.target_name ?? row.target_id ?? '–' }}</span>
@@ -37,6 +37,7 @@ const page = (type: string | null, id: string | null) => (id && type === 'user' 
         v-if="open" :facts="[
           { key: 'outcome', label: 'Outcome' },
           { key: 'actor', label: 'Who', value: open.actor_name ?? open.actor_type },
+          ...(open.agent_name ? [{ key: 'agent', label: 'Through the agent', value: open.agent_name }] : []),
           { key: 'target', label: 'What', value: [open.target_type, open.target_name ?? open.target_id].filter(Boolean).join(' ') },
           { key: 'ip', label: 'Address', value: open.ip },
           { key: 'request', label: 'Request', value: open.request_id },

@@ -17,6 +17,24 @@ AuthorityDB = Azu::CQL.schema :authority_db do
     foreign_key [:user_id], references: :users, references_columns: [:id], on_delete: :cascade
   end
 
+  table :agent_tokens do
+    primary :id, String, auto_increment: false
+    text :user_id
+    text :name
+    text :access
+    text :token_digest
+    text :hint
+    timestamp :issued_at
+    timestamp :expires_at
+    timestamp :last_used_at, null: true
+    timestamp :revoked_at, null: true
+    timestamps
+    check "((access)::text = ANY ((ARRAY['read'::character varying, 'write'::character varying])::text[]))", name: "agent_tokens_access_known"
+    index [:token_digest], unique: true
+    index [:user_id]
+    foreign_key [:user_id], references: :users, references_columns: [:id], on_delete: :cascade
+  end
+
   table :audit_events do
     primary :id, String, auto_increment: false
     text :action
@@ -30,6 +48,8 @@ AuthorityDB = Azu::CQL.schema :authority_db do
     json :detail, null: true
     text :ip, null: true
     text :request_id, null: true
+    text :agent_id, null: true
+    text :agent_name, null: true
     timestamps
     check "((outcome)::text = ANY ((ARRAY['pending'::character varying, 'ok'::character varying, 'refused'::character varying, 'failed'::character varying])::text[]))", name: "audit_events_outcome_known"
     index [:action, :id]

@@ -1,12 +1,14 @@
 module Authority
   # What an application may ask a person for.
   class Scopes
-    # OpenID Connect's own. The words are what a person reads on the consent page.
+    # OpenID Connect's own, and those for agents that work on this server (`AgentAccess`). The words are what a person reads on the consent page.
     STANDARD = {
-      "openid"         => "Know who you are: your account, name and email address",
-      "profile"        => "See your name and picture",
-      "email"          => "See your email address",
-      "offline_access" => "Keep access while you are not using it",
+      "openid"          => "Know who you are: your account, name and email address",
+      "profile"         => "See your name and picture",
+      "email"           => "See your email address",
+      "offline_access"  => "Keep access while you are not using it",
+      "authority:read"  => "Read accounts, applications and the audit log of this server for you, as far as you may",
+      "authority:write" => "Ask for changes to accounts and applications of this server for you; a person decides each one",
     }
 
     NAME = /\A[a-zA-Z0-9][a-zA-Z0-9:._\/-]{0,99}\z/

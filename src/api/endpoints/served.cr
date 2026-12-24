@@ -2,7 +2,12 @@ module Authority::API
   # What the endpoints of the API share.
   module Served
     private def actor : Actor
-      context.actor
+      agent.try(&.actor) || context.actor
+    end
+
+    # The agent that asks, when it is one.
+    private def agent : AgentCaller?
+      context.principal?.as?(AgentCaller)
     end
 
     # Who asks. The gate let nobody else in.
@@ -17,7 +22,7 @@ module Authority::API
     # The account the path names, which is not the caller's. What protects your own account is changed below `/me`,
     # where the password is asked: a browser left open is not enough.
     private def someone_else : User
-      account.tap { |user| raise Forbidden.new("Change your own account on your own page") if user.id == current.user.id }
+      account.tap { |user| raise Forbidden.new("Change your own account on your own page") if user.id == actor.id }
     end
 
     private def role(name : String) : Role

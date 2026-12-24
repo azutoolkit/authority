@@ -3,11 +3,12 @@ module Authority::API
     struct IndexEndpoint
       include Azu::Endpoint(SessionListRequest, Azu::Response::Json(Page(SessionView)))
       include Served
+      mcp_tool "sessions_list", description: "List who is signed in, or the sessions of one account"
 
       def call : Azu::Response::Json(Page(SessionView))
         query = Authority::Sessions.live
         session_list_request.user_id.presence.try { |id| query = query.where(user_id: id) }
-        json(page_of(query, session_list_request) { |sessions| SessionView.list(sessions, current.session) })
+        json(page_of(query, session_list_request) { |sessions| SessionView.list(sessions, context.signed_in.try(&.session)) })
       end
     end
 

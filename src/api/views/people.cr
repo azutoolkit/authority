@@ -61,9 +61,9 @@ module Authority::API
     end
 
     # *current* is the session that asks.
-    def self.list(sessions : Array(UserSession), current : UserSession) : Array(SessionView)
+    def self.list(sessions : Array(UserSession), current : UserSession?) : Array(SessionView)
       users = Reference.users(sessions.map(&.user_id))
-      sessions.compact_map { |session| users[session.user_id]?.try { |user| new(session, user, current.id) } }
+      sessions.compact_map { |session| users[session.user_id]?.try { |user| new(session, user, current.try(&.id)) } }
     end
   end
 

@@ -99,6 +99,120 @@
       }
     },
     "schemas": {
+      "Authority.API.AgentRequestView": {
+        "properties": {
+          "agent": {
+            "type": "string"
+          },
+          "arguments": {},
+          "asked_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decided_by": {
+            "$ref": "#/components/schemas/Authority.API.Reference"
+          },
+          "error": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "status": {
+            "description": "queued (for the worker), waiting (for a person), running, done, declined, expired, failed or cancelled",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Authority.API.Reference",
+            "description": "The account or application the call is about, while there is one"
+          },
+          "tool": {
+            "description": "The tool the agent called, such as users_unlock",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/Authority.API.Reference",
+            "description": "Whom the agent acts for"
+          }
+        },
+        "required": [
+          "id",
+          "tool",
+          "arguments",
+          "asked_at",
+          "status"
+        ],
+        "type": "object"
+      },
+      "Authority.API.AgentTokenSecretView": {
+        "properties": {
+          "secret": {
+            "type": "string"
+          },
+          "token": {
+            "$ref": "#/components/schemas/Authority.API.AgentTokenView"
+          }
+        },
+        "required": [
+          "token",
+          "secret"
+        ],
+        "type": "object"
+      },
+      "Authority.API.AgentTokenView": {
+        "properties": {
+          "access": {
+            "description": "read, or write: also ask for changes, which wait for a person",
+            "type": "string"
+          },
+          "expired": {
+            "type": "boolean"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "hint": {
+            "description": "The last characters of the token",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "issued_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "last_used_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/Authority.API.Reference"
+          }
+        },
+        "required": [
+          "id",
+          "user",
+          "name",
+          "access",
+          "hint",
+          "issued_at",
+          "expires_at",
+          "expired"
+        ],
+        "type": "object"
+      },
       "Authority.API.AuditEventView": {
         "properties": {
           "action": {
@@ -111,6 +225,13 @@
             "type": "string"
           },
           "actor_type": {
+            "type": "string"
+          },
+          "agent_id": {
+            "type": "string"
+          },
+          "agent_name": {
+            "description": "The agent that did it for the actor, when it was not the actor themselves",
             "type": "string"
           },
           "created_at": {
@@ -351,6 +472,20 @@
         ],
         "type": "object"
       },
+      "Authority.API.Items.Authority.API.AgentRequestView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.AgentRequestView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "Authority.API.Items.Authority.API.ConsentView": {
         "properties": {
           "items": {
@@ -573,6 +708,23 @@
           "date",
           "signed_in",
           "refused"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Page.Authority.API.AgentTokenView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.AgentTokenView"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
         ],
         "type": "object"
       },
@@ -990,6 +1142,315 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/agent-requests": {
+      "get": {
+        "operationId": "Authority.API.Agents.RequestsEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Items.Authority.API.AgentRequestView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "List the changes agents asked for",
+        "tags": [
+          "Agents"
+        ],
+        "x-required-role": "viewer"
+      }
+    },
+    "/api/v1/agent-requests/{id}/allow": {
+      "post": {
+        "operationId": "Authority.API.Agents.AllowEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "note": {
+                    "description": "What to tell the agent",
+                    "maxLength": 200,
+                    "minLength": 0,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Allow a change an agent asked for",
+        "tags": [
+          "Agents"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/agent-requests/{id}/decline": {
+      "post": {
+        "operationId": "Authority.API.Agents.DeclineEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "note": {
+                    "description": "What to tell the agent",
+                    "maxLength": 200,
+                    "minLength": 0,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Decline a change an agent asked for",
+        "tags": [
+          "Agents"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/agent-tokens": {
+      "get": {
+        "operationId": "Authority.API.Agents.TokensEndpoint",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "description": "How many to give, 1 to 200",
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "description": "The next_cursor of the page before",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "user_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Page.Authority.API.AgentTokenView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "List the tokens of everyone's agents",
+        "tags": [
+          "Agents"
+        ],
+        "x-required-role": "viewer"
+      }
+    },
+    "/api/v1/agent-tokens/{id}": {
+      "delete": {
+        "operationId": "Authority.API.Agents.RevokeTokenEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Revoke the token of someone's agent",
+        "tags": [
+          "Agents"
+        ],
+        "x-required-role": "admin"
+      }
+    },
     "/api/v1/audit-events": {
       "get": {
         "operationId": "Authority.API.AuditEvents.IndexEndpoint",
@@ -1112,6 +1573,7 @@
         "tags": [
           "AuditEvents"
         ],
+        "x-agent-access": "delegated",
         "x-required-role": "viewer"
       }
     },
@@ -1307,6 +1769,7 @@
         "tags": [
           "Clients"
         ],
+        "x-agent-access": "delegated",
         "x-required-role": "viewer"
       },
       "post": {
@@ -1512,6 +1975,7 @@
         "tags": [
           "Clients"
         ],
+        "x-agent-access": "delegated",
         "x-required-role": "viewer"
       },
       "put": {
@@ -1685,6 +2149,7 @@
         "tags": [
           "Clients"
         ],
+        "x-agent-access": "delegated",
         "x-required-role": "admin"
       }
     },
@@ -1905,6 +2370,7 @@
         "tags": [
           "Consents"
         ],
+        "x-agent-access": "delegated",
         "x-required-role": "viewer"
       }
     },
@@ -2289,6 +2755,134 @@
           "Me"
         ],
         "x-required-role": "user"
+      }
+    },
+    "/api/v1/me/agent-tokens": {
+      "post": {
+        "operationId": "Authority.API.Agents.CreateTokenEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "access": {
+                    "description": "read, or write: also ask for changes, which wait for a person",
+                    "type": "string"
+                  },
+                  "days": {
+                    "description": "How many days it works, 1 to 365",
+                    "format": "int32",
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "description": "The password of the account; leave it out when it has none",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.AgentTokenSecretView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "Make a token for an agent of yours",
+        "tags": [
+          "Agents"
+        ],
+        "x-required-role": "viewer"
+      }
+    },
+    "/api/v1/me/agent-tokens/{id}": {
+      "delete": {
+        "operationId": "Authority.API.Agents.RevokeOwnTokenEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "Revoke a token of yours",
+        "tags": [
+          "Agents"
+        ],
+        "x-required-role": "viewer"
       }
     },
     "/api/v1/me/consents": {
@@ -3093,6 +3687,7 @@
         "tags": [
           "Server"
         ],
+        "x-agent-access": "delegated",
         "x-required-role": "viewer"
       }
     },
@@ -3137,6 +3732,7 @@
         "tags": [
           "Scopes"
         ],
+        "x-agent-access": "delegated",
         "x-required-role": "viewer"
       },
       "post": {
@@ -3404,6 +4000,7 @@
         "tags": [
           "Sessions"
         ],
+        "x-agent-access": "delegated",
         "x-required-role": "viewer"
       }
     },
@@ -3827,6 +4424,7 @@
         "tags": [
           "Users"
         ],
+        "x-agent-access": "delegated",
         "x-required-role": "viewer"
       },
       "post": {
@@ -3898,6 +4496,7 @@
         "tags": [
           "Users"
         ],
+        "x-agent-access": "delegated",
         "x-required-role": "admin"
       }
     },
@@ -4003,6 +4602,7 @@
         "tags": [
           "Users"
         ],
+        "x-agent-access": "delegated",
         "x-required-role": "viewer"
       },
       "patch": {
@@ -4256,6 +4856,7 @@
         "tags": [
           "Users"
         ],
+        "x-agent-access": "delegated",
         "x-required-role": "viewer"
       }
     },
@@ -4445,6 +5046,7 @@
         "tags": [
           "Users"
         ],
+        "x-agent-access": "delegated",
         "x-required-role": "admin"
       }
     },
@@ -4555,6 +5157,7 @@
         "tags": [
           "Users"
         ],
+        "x-agent-access": "delegated",
         "x-required-role": "admin"
       }
     }

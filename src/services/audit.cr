@@ -44,6 +44,9 @@ module Authority
       event.actor_name = clean(actor.name)
       event.ip = clean(actor.ip)
       event.request_id = clean(actor.request_id)
+      if agent = actor.agent
+        event.agent_id, event.agent_name = agent.id, clean(agent.name)
+      end
       if target
         event.target_type = target.type
         event.target_id = clean(target.id)

@@ -118,6 +118,26 @@ module Authority::API
     getter? enabled : Bool = true
   end
 
+  struct AgentTokenRequest
+    include Azu::Request
+
+    getter name : String
+    @[Azu::Doc("read, or write: also ask for changes, which wait for a person")]
+    getter access : String = "read"
+    @[Azu::Doc("How many days it works, 1 to 365")]
+    getter days : Int32 = 30
+    @[Azu::Doc("The password of the account; leave it out when it has none")]
+    getter password : String = ""
+  end
+
+  struct DecisionRequest
+    include Azu::Request
+
+    @[Azu::Doc("What to tell the agent")]
+    getter note : String = ""
+    validate note, size: 0..200
+  end
+
   struct KeyRotationRequest
     include Azu::Request
 

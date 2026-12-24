@@ -152,6 +152,9 @@ export interface AuditEvent {
   actor_type: string
   actor_id: string | null
   actor_name: string | null
+  /** The agent that did it for the actor. */
+  agent_id: string | null
+  agent_name: string | null
   target_type: string | null
   target_id: string | null
   target_name: string | null
@@ -215,6 +218,44 @@ export interface Overview {
   consents: number
   sign_ins: SignInDay[]
   recent: AuditEvent[]
+}
+
+/** A fixed token for an agent that acts for `user`. */
+export interface AgentToken {
+  id: string
+  user: Reference
+  name: string
+  access: 'read' | 'write'
+  /** The last characters of the token. */
+  hint: string
+  issued_at: string
+  expires_at: string
+  last_used_at: string | null
+  expired: boolean
+}
+
+export interface AgentTokenInput {
+  name: string
+  access: 'read' | 'write'
+  days: number
+  password: string
+}
+
+/** A change an agent asked for. */
+export interface AgentRequest {
+  id: string
+  tool: string
+  arguments: Record<string, unknown>
+  /** The account or application the call is about, while there is one. */
+  target: Reference | null
+  agent: string | null
+  user: Reference | null
+  asked_at: string
+  status: 'queued' | 'waiting' | 'running' | 'done' | 'declined' | 'expired' | 'failed' | 'cancelled'
+  decided_by: Reference | null
+  decided_at: string | null
+  note: string | null
+  error: string | null
 }
 
 export interface Paging {

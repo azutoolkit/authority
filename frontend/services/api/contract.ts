@@ -1,4 +1,4 @@
-import type { AuditEvent, AuditFilter, Client, ClientFilter, ClientInput, ClientSecret, Consent, Enrolment, GrantType, Identity, Me, Overview, Page, Paging, Provider, ProviderInput, Role, Scope, Session, Setting, SigningKey, User, UserFilter } from '~/types/api'
+import type { AgentRequest, AgentToken, AgentTokenInput, AuditEvent, AuditFilter, Client, ClientFilter, ClientInput, ClientSecret, Consent, Enrolment, GrantType, Identity, Me, Overview, Page, Paging, Provider, ProviderInput, Role, Scope, Session, Setting, SigningKey, User, UserFilter } from '~/types/api'
 
 /** Everything the console needs from a backend. `liveDriver` speaks HTTP, `mockDriver` keeps made-up data in memory. */
 export interface AuthorityApi {
@@ -60,6 +60,15 @@ export interface AuthorityApi {
   consents: {
     list(filter: { user_id?: string; client_id?: string } & Paging): Promise<Page<Consent>>
     revoke(id: string): Promise<void>
+  }
+  agents: {
+    tokens(filter: { user_id?: string } & Paging): Promise<Page<AgentToken>>
+    /** Makes a token for an agent of the caller; its text is given this once. */
+    createToken(input: AgentTokenInput): Promise<{ token: AgentToken; secret: string }>
+    /** `own` for a token of the caller, which needs no administrator. */
+    revokeToken(id: string, own: boolean): Promise<void>
+    requests(): Promise<AgentRequest[]>
+    decide(id: string, allow: boolean, note: string): Promise<void>
   }
   audit: {
     list(filter: AuditFilter & Paging): Promise<Page<AuditEvent>>

@@ -5,6 +5,7 @@ defineProps<{ collapsed?: boolean }>()
 const emit = defineEmits<{ navigate: [] }>()
 const route = useRoute()
 const session = useSessionStore()
+const requests = useRequestsStore()
 const items = computed(() => DESTINATIONS.filter((item) => item.own || (session.isViewer && !session.enrolling)))
 const active = (to: string) => (to === '/' ? route.path === '/' : route.path === to || route.path.startsWith(`${to}/`))
 </script>
@@ -24,6 +25,7 @@ const active = (to: string) => (to === '/' ? route.path === '/' : route.path ===
       >
         <component :is="item.icon" class="size-4 shrink-0" aria-hidden="true" />
         <span :class="collapsed ? 'sr-only' : ''">{{ item.label }}</span>
+        <Badge v-if="item.to === '/agents' && requests.waiting && !collapsed" variant="warning" class="ml-auto">{{ requests.waiting }}<span class="sr-only"> waiting</span></Badge>
       </NuxtLink>
     </template>
   </nav>

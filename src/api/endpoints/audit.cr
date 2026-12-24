@@ -3,6 +3,7 @@ module Authority::API
     struct IndexEndpoint
       include Azu::Endpoint(AuditListRequest, Azu::Response::Json(Page(AuditEventView)))
       include Served
+      mcp_tool "audit_list", description: "Read the audit log, newest first"
 
       def call : Azu::Response::Json(Page(AuditEventView))
         json(page_of(audit_list_request.search.query, audit_list_request) { |events| events.map { |event| AuditEventView.new(event) } })

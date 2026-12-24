@@ -1,6 +1,6 @@
 import type { AuthorityApi } from './contract'
 import { filled, type Http } from './http'
-import type { Consent, Identity, Provider, Scope, Session, Setting, SigningKey, GrantType } from '~/types/api'
+import type { AgentRequest, Consent, Identity, Provider, Scope, Session, Setting, SigningKey, GrantType } from '~/types/api'
 
 const id = encodeURIComponent
 
@@ -72,6 +72,13 @@ export function createLiveDriver(http: Http, base = '/api/v1'): AuthorityApi {
     consents: {
       list: (filter) => get('/consents', filter),
       revoke: (consent) => remove(`/consents/${id(consent)}`),
+    },
+    agents: {
+      tokens: (filter) => get('/agent-tokens', filter),
+      createToken: (input) => post('/me/agent-tokens', input),
+      revokeToken: (token, own) => remove(`${own ? '/me' : ''}/agent-tokens/${id(token)}`),
+      requests: () => items<AgentRequest>('/agent-requests'),
+      decide: (request, allow, note) => post(`/agent-requests/${id(request)}/${allow ? 'allow' : 'decline'}`, { note }),
     },
     audit: {
       list: (filter) => get('/audit-events', filter),

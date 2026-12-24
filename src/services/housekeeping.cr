@@ -9,6 +9,8 @@ module Authority
       DeviceCode.where { expires_at < now }.delete_all
       AccountToken.where { expires_at < now }.delete_all
       Sessions.prune
+      AgentTokens.prune
+      AgentRequests.prune
       SigningKeys.prune
     end
 
