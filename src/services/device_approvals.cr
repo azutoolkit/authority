@@ -14,18 +14,23 @@ module Authority
       normalized = Authly::DeviceCode.normalize_user_code(code) || return
       now = Azu::Clock.now
       row = DeviceCode.where(user_code: normalized, approved_at: nil, denied_at: nil).where { expires_at > now }.first
-      row if row && Client.enabled(row.client_id)
+      row if row && client(row)
     end
 
     # False when somebody decided already or the code expired in the meantime.
     def decide(device : DeviceCode, allow : Bool) : Bool
-      client = Client.enabled(device.client_id) || return false
+      client = client(device) || return false
       DeviceCode.transaction do
         won = answer(device, allow ? :approved_at : :denied_at)
         # In the same step, so that the device never holds a token without it
         Consents.grant(@user, client, WordList.parse(device.scopes), @actor) if won && allow
         won
       end || false
+    end
+
+    # The application of the device, when it is registered to sign people in this way.
+    private def client(device : DeviceCode) : Client?
+      Client.enabled(device.client_id).try { |found| found if found.may_use?(Clients::DEVICE_GRANT) }
     end
 
     private def answer(device : DeviceCode, column : Symbol) : Bool

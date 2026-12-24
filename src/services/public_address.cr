@@ -27,6 +27,12 @@ module Authority
       end
     end
 
+    # An https address means that a proxy stands in front, unless this process has the certificate itself.
+    def self.warn_about_proxy : Nil
+      return if !https? || Azu::CONFIG.tls? || !Azu::CONFIG.trusted_proxies.empty?
+      Log.for("authority").warn { "TRUSTED_PROXIES is not set: behind a proxy every visitor counts as one address, for the limits and in the audit log" }
+    end
+
     # Raises `ArgumentError` unless *text* can be an issuer: https, or http on this machine, and nothing after the host.
     def self.parse(text : String) : URI
       uri = URI.parse(text.rstrip('/'))

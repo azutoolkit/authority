@@ -1,12 +1,13 @@
 module Authority
   # Everything that changes an application registered here.
   class Clients
+    DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code"
     # What each grant type is called in a token request, and what it means to an administrator.
     GRANT_TYPES = {
-      "authorization_code"                           => "People sign in with a browser",
-      "refresh_token"                                => "Stays signed in without asking again",
-      "urn:ietf:params:oauth:grant-type:device_code" => "People sign in from a device without a browser",
-      "client_credentials"                           => "The application acts for itself",
+      "authorization_code" => "People sign in with a browser",
+      "refresh_token"      => "Stays signed in without asking again",
+      DEVICE_GRANT         => "People sign in from a device without a browser",
+      "client_credentials" => "The application acts for itself",
     }
     # They need a secret to prove who is asking
     CONFIDENTIAL_GRANTS = {"client_credentials"}
@@ -70,10 +71,11 @@ module Authority
       secret
     end
 
-    # A disabled application can neither sign people in nor use the tokens it holds.
+    # A disabled application can neither sign people in nor use the tokens it holds, not even after `enable`.
     def disable(client : Client) : Client
       Audit.critical("client.disable", @actor, target(client)) do
-        client.update_columns(disabled_at: Azu::Clock.now, updated_at: Azu::Clock.now)
+        now = Azu::Clock.now
+        client.update_columns(disabled_at: now, tokens_valid_from: now, updated_at: now)
       end
       client
     end

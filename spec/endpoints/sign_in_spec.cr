@@ -192,6 +192,17 @@ describe "Signing in" do
       end
     end
 
+    it "makes no account for an address the provider does not vouch for" do
+      FakeProvider.use do |fake|
+        Authority::Settings.change("social_sign_up", "true", Factory.actor(:super_admin))
+        fake.verified = false
+        browser = Browser.new
+        browser.with_github.location.should eq "/sign-in"
+        browser.get("/sign-in").body.should contain "does not say that ada@example.com is yours"
+        Authority::User.with_email("ada@example.com").should be_nil
+      end
+    end
+
     it "never joins an account because the addresses match" do
       FakeProvider.use do |fake|
         Authority::Settings.change("social_sign_up", "true", Factory.actor(:super_admin))

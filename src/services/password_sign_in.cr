@@ -36,6 +36,11 @@ module Authority
       end || false
     end
 
+    # People type their password into the wrong field now and then: only an address goes to the log.
+    private def named(email : String) : String
+      email.matches?(User::EMAIL) ? email : "(not an address)"
+    end
+
     private def reason(user : User?, allowed : Bool, matched : Bool) : String
       return "unknown_account" unless user
       return "locked" unless allowed
@@ -43,7 +48,7 @@ module Authority
     end
 
     private def refuse(user : User?, email : String, reason : String) : NoReturn
-      target = user ? Audit::Target.user(user) : Audit::Target.new("user", nil, email)
+      target = user ? Audit::Target.user(user) : Audit::Target.new("user", nil, named(email))
       Audit.record("session.sign_in", @actor, target, "refused", {reason: reason})
       raise SignInRefused.new(REFUSED)
     end

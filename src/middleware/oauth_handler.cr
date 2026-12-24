@@ -47,7 +47,7 @@ module Authority
         admit_public_client(context.request)
       end
       return if path == "/oauth/introspect" && !confidential_caller?(context)
-      return if path == "/oauth/device/code" && !device_request_allowed?(context)
+      return if path == "/oauth/device/code" && !(device_client?(context) && device_request_allowed?(context))
       drop_fallen_token(context.request, path)
       authly(context)
     end
@@ -91,6 +91,16 @@ module Authority
       false
     end
 
+    # Whether the application is registered for devices: Authly does not ask. An application without that could be used to
+    # talk people out of their tokens, although it only ever sends them back to its own address. One that does not exist
+    # is Authly's to refuse.
+    private def device_client?(context : HTTP::Server::Context) : Bool
+      client = Client.enabled(context.request.form_params["client_id"]?.to_s)
+      return true if client.nil? || client.may_use?(Clients::DEVICE_GRANT)
+      json(context, :bad_request, {error: "unauthorized_client", error_description: "The application is not registered for devices"})
+      false
+    end
+
     # A device proves nothing when it asks for a code, and each one is a row in the database.
     private def device_request_allowed?(context : HTTP::Server::Context) : Bool
       Attempts.count!("device.start", context.client_ip, 60, 10.minutes)
@@ -119,7 +129,8 @@ module Authority
     private def authorize(context : HTTP::Server::Context) : Nil
       case context.request.method
       when "GET"
-        return if signed_in_again?(context) || silent_refusal?(context)
+        asked = OAuth::Asked.new(context)
+        return if signed_in_again?(context, asked) || silent_refusal?(context, asked)
         as_page(context) { authly(context) }
       when "POST"
         limit_body(context.request)
@@ -129,28 +140,24 @@ module Authority
       end
     end
 
-    # `prompt=login`: the person signs in again, then comes back without it.
-    private def signed_in_again?(context : HTTP::Server::Context) : Bool
-      params = context.request.query_params
-      prompts = params["prompt"]?.to_s.split(' ', remove_empty: true)
-      return false unless prompts.includes?("login") && context.signed_in
-
-      rest = prompts - ["login"]
-      rest.empty? ? params.delete_all("prompt") : (params["prompt"] = rest.join(' '))
-      Redirects.send(context, ReturnPath.append("/sign-in?again=true", "/oauth/authorize?#{params}"))
+    # `prompt=login`: the person signs in again, then comes back. Someone who is not signed in does so anyway.
+    private def signed_in_again?(context : HTTP::Server::Context, asked : OAuth::Asked) : Bool
+      return false unless asked.sign_in_again?
+      asked.signed_in_enough
+      return false unless context.signed_in
+      Redirects.send(context, ReturnPath.append("/sign-in?again=true", context.request.resource))
       true
     end
 
     # `prompt=none`: the application asks without showing the person anything, so it gets an error, not a sign-in page.
-    private def silent_refusal?(context : HTTP::Server::Context) : Bool
-      params = context.request.query_params
-      return false unless params["prompt"]?.to_s.split(' ').includes?("none")
+    private def silent_refusal?(context : HTTP::Server::Context, asked : OAuth::Asked) : Bool
+      return false unless asked.prompts.includes?("none")
       return false if context.signed_in.try(&.user.email_verified?)
 
-      address = params["redirect_uri"]?.to_s
-      client = Client.enabled(params["client_id"]?.to_s)
+      address = asked["redirect_uri"]
+      client = Client.enabled(asked["client_id"])
       return false unless client && Redirects.match?(client.redirect_uri_list, address)
-      Redirects.send(context, Redirects.with_params(address, {"error" => "login_required", "state" => params["state"]?.to_s}))
+      Redirects.send(context, Redirects.with_params(address, {"error" => "login_required", "state" => asked["state"]}))
       true
     end
 
@@ -159,8 +166,8 @@ module Authority
       form = context.request.form_params
       claims = Authly::FormToken.verify(Authly::AuthorizationHandler::CONSENT, form["consent_token"]?.to_s)
       authly(context)
-      return unless claims && form["decision"]? == "approve" && context.response.status.found?
-      return unless code_in?(context.response.headers["Location"]?)
+      return unless claims && form["decision"]? == "approve" && context.response.status_code < 400
+      return if error_in?(context.response.headers["Location"]?)
 
       user = User.find_by(id: claims["subject"])
       client = Client.enabled(claims["client_id"])
@@ -171,10 +178,10 @@ module Authority
       raise error
     end
 
-    private def code_in?(location : String?) : Bool
-      query = location.try { |address| URI.parse(address).query } || return false
-      params = URI::Params.parse(query)
-      params.has_key?("code") || params.has_key?("response")
+    # Whether the application is told that it gets nothing. The answer stands in the query or behind the #.
+    private def error_in?(location : String?) : Bool
+      uri = URI.parse(location || return false)
+      [uri.query, uri.fragment].compact.any? { |text| URI::Params.parse(text).has_key?("error") }
     end
 
     # Signing in with another provider. Authly could also issue an application's code right here, without asking the

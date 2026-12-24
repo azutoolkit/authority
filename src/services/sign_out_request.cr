@@ -24,12 +24,12 @@ module Authority
       Redirects.with_params(address, {"state" => state})
     end
 
-    # The claims of an ID token this server signed. It has usually expired by the time someone signs out.
+    # The claims of an ID token this server signed. An access or refresh token, which says what it is, does not do. It has usually expired by the time someone signs out.
     protected def self.claims(token : String) : Hash(String, JSON::Any)?
       payload, _ = JWT.decode(token, JWT::Algorithm::RS256, validate: false) do |header, _|
         SigningKeys.ring.public_pems[header["kid"]?.try(&.as_s?) || ""]? || raise JWT::DecodeError.new("unknown key")
       end
-      payload.as_h?
+      payload.as_h?.try { |claims| claims unless claims.has_key?("token_type") }
     rescue JWT::Error
       nil
     end

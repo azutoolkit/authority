@@ -248,6 +248,25 @@ describe "OAuth" do
       end
     end
 
+    it "does not come back when the account or the application is enabled again" do
+      admin = Factory.actor(:super_admin)
+      grants = Array.new(2) do
+        user = Factory.user
+        client, secret = Factory.client
+        {user, client, secret, json(exchange(client, secret, code_for(user, client)))}
+      end
+      grants.each { |_, _, _, tokens| userinfo(tokens["access_token"].as_s).status_code.should eq 200 }
+      sleep 1.1.seconds # tokens carry whole seconds
+
+      accounts, clients = Authority::Accounts.new(admin), Authority::Clients.new(admin)
+      accounts.enable(accounts.disable(grants[0][0]))
+      clients.enable(clients.disable(grants[1][1]))
+      grants.each do |_, client, secret, tokens|
+        userinfo(tokens["access_token"].as_s).status_code.should eq 401
+        refresh(client, secret, tokens["refresh_token"].as_s).status_code.should eq 400
+      end
+    end
+
     it "revokes" do
       client, secret = Factory.client
       access = json(exchange(client, secret, code_for(Factory.user, client)))["access_token"].as_s
@@ -311,6 +330,52 @@ describe "OAuth" do
     end
   end
 
+  describe "a pushed request with prompt" do
+    push = ->(client : Authority::Client, secret : String, prompt : String) do
+      fields = URI::Params.parse(URI.parse(Factory.authorize_path(client, {"prompt" => prompt})).query.not_nil!).to_h
+      pushed = Browser.new.post("/oauth/par", form: fields.merge({"client_secret" => secret}))
+      "/oauth/authorize?#{URI::Params.encode({"client_id" => client.id!, "request_uri" => json(pushed)["request_uri"].as_s})}"
+    end
+
+    it "asks to sign in again, once" do
+      with_fake_clock do |clock|
+        user = Factory.user
+        client, secret = Factory.client
+        browser = Browser.new
+        browser.sign_in(user)
+        clock.advance(5.seconds)
+        page = browser.get(push.call(client, secret, "login")).location.not_nil!
+        page.should start_with "/sign-in?again=true"
+        clock.advance(5.seconds)
+        back = browser.sign_in(user, path: page).location.not_nil!
+        browser.get(back).status_code.should eq 200
+      end
+    end
+
+    it "asks for consent again, and answers none without a page" do
+      user = Factory.user
+      client, secret = Factory.client
+      browser = Browser.new
+      code_for(user, client, browser)
+      browser.get(push.call(client, secret, "consent")).status_code.should eq 200
+      params_of(browser.get(push.call(client, secret, "none")).location)["code"].should_not be_empty
+      params_of(Browser.new.get(push.call(client, secret, "none")).location)["error"].should eq "login_required"
+    end
+  end
+
+  describe "a signed answer (JARM)" do
+    %w[query.jwt fragment.jwt form_post.jwt].each do |mode|
+      it "comes with the consent it stands for in #{mode}" do
+        user = Factory.user
+        client, _ = Factory.client
+        browser = Browser.new
+        browser.sign_in(user)
+        browser.submit(Factory.authorize_path(client, {"response_mode" => mode}), {"decision" => "approve"}).status_code.should be < 400
+        Authority::Consents.of(user).size.should eq 1
+      end
+    end
+  end
+
   describe "devices" do
     grant = "urn:ietf:params:oauth:grant-type:device_code"
 
@@ -341,6 +406,24 @@ describe "OAuth" do
       poll.call.status_code.should eq 400
     end
 
+    it "are only for applications registered for them" do
+      user = Factory.user
+      client, _ = Factory.client(confidential: false)
+      refused = Browser.new.post("/oauth/device/code", form: {"client_id" => client.id!, "scope" => "openid"})
+      refused.status_code.should eq 400
+      json(refused)["error"].should eq "unauthorized_client"
+
+      # A code that is there all the same, as after the grant was taken away
+      device_code = "left over"
+      Authority::DeviceCode.new(client.id!, Authority::Digests.of(device_code), "BCDF-GHJK", "openid", 5, 10.minutes.from_now).save!
+      browser = Browser.new
+      browser.sign_in(user)
+      browser.submit("/device", {"user_code" => "BCDF-GHJK"}, "/device").body.should_not contain "Notes"
+      Authority::DeviceCode.query.update_all(approved_at: Time.utc, user_id: user.id!)
+      Authority::Consents.grant(user, client, ["openid"], Authority::Actor.user(user))
+      token({"grant_type" => grant, "device_code" => device_code, "client_id" => client.id!}).status_code.should eq 400
+    end
+
     it "limits how many codes a person may try" do
       browser = Browser.new
       browser.sign_in(Factory.user)
@@ -359,6 +442,17 @@ describe "OAuth" do
       path = "/oauth/logout?#{URI::Params.encode({"id_token_hint" => id_token, "post_logout_redirect_uri" => "https://app.example.com/bye", "state" => "s1"})}"
       browser.get(path).location.should eq "https://app.example.com/bye?state=s1"
       browser.get("/").location.should eq "/sign-in"
+    end
+
+    it "takes no other token for an ID token" do
+      user = Factory.user
+      client, secret = Factory.client
+      browser = Browser.new
+      tokens = json(exchange(client, secret, code_for(user, client, browser)))
+      %w[access_token refresh_token].each do |kind|
+        browser.get("/oauth/logout?#{URI::Params.encode({"id_token_hint" => tokens[kind].as_s})}").status_code.should eq 200
+      end
+      browser.get("/").status_code.should eq 200
     end
 
     it "asks when the request proves nothing, and goes to no other address" do

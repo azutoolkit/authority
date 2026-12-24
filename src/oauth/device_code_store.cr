@@ -8,10 +8,12 @@ module Authority::OAuth
       DeviceCode.new(data.client_id, Digests.of(device_code), data.user_code, data.scope, data.interval, data.expires_at).save!
     end
 
-    # nil once it expired, and when the account that allowed it may no longer be used.
+    # nil once it expired, and when the account that allowed it or the application may no longer do this. Authly does not
+    # ask whether the application was registered for the grant.
     def fetch(device_code : String) : Authly::DeviceCodeData?
       row = DeviceCode.find_by(device_digest: Digests.of(device_code)) || return
       return if row.expires_at <= Azu::Clock.now
+      return unless Client.enabled(row.client_id).try(&.may_use?(Clients::DEVICE_GRANT))
       approved_at, user_id = row.approved_at, row.user_id
       return if approved_at && user_id && !Consents.stands?(user_id, row.client_id, approved_at)
 

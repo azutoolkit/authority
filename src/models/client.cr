@@ -22,6 +22,8 @@ module Authority
     property scopes : String = ""
     property created_by : String?
     property disabled_at : Time?
+    # Tokens issued before this moment are no longer honoured
+    property tokens_valid_from : Time?
     property created_at : Time?
     property updated_at : Time?
 
@@ -31,6 +33,16 @@ module Authority
     # The client, when it may be used.
     def self.enabled(id : String) : Client?
       find_by(id: id, disabled_at: nil) unless id.empty? || id.size > 64
+    end
+
+    # Whether it was registered for *type*, one of `Clients::GRANT_TYPES`.
+    def may_use?(type : String) : Bool
+      grant_type_list.includes?(type)
+    end
+
+    # Whether a token issued at *time* still counts for this application. Tokens carry whole seconds.
+    def honours?(time : Time) : Bool
+      enabled? && tokens_valid_from.try { |start| time.to_unix < start.to_unix } != true
     end
 
     def redirect_uri_list : Array(String)

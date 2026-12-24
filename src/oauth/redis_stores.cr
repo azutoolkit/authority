@@ -40,19 +40,22 @@ module Authority::OAuth
     include Authly::PARStore
     include RedisBacked
 
-    record Entry, params : Hash(String, String), client_id : String, expires_at : Time do
+    record Entry, params : Hash(String, String), client_id : String, expires_at : Time, pushed_at : Time do
       include JSON::Serializable
     end
 
     def store(request_uri : String, params : Hash(String, String), client_id : String, ttl : Time::Span = 90.seconds)
-      entry = Entry.new(params, client_id, Time.utc + ttl)
+      entry = Entry.new(params, client_id, Time.utc + ttl, Azu::Clock.now)
       redis("par.store", &.set(key("par", request_uri), entry.to_json, ex: seconds(ttl)))
     end
 
     def fetch(request_uri : String) : Authly::PARData?
-      stored = redis("par.fetch", &.get(key("par", request_uri))) || return
-      entry = Entry.from_json(stored)
-      Authly::PARData.new(entry.params, entry.client_id, entry.expires_at)
+      find(request_uri).try { |entry| Authly::PARData.new(entry.params, entry.client_id, entry.expires_at) }
+    end
+
+    # What was pushed, without using it up.
+    def find(request_uri : String) : Entry?
+      redis("par.fetch", &.get(key("par", request_uri))).try { |stored| Entry.from_json(stored) }
     end
 
     def valid?(request_uri : String) : Bool
