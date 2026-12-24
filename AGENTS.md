@@ -128,6 +128,8 @@ This is a server that other applications trust to say who someone is. On top of 
 - Names used for sorting and paging are ULID keys (`Model(String)`); foreign keys are `String` too.
 - The specs need PostgreSQL and Redis, and empty the database named by `.env.test`.
 - A bug fix comes with a spec that fails without it.
+- `spec/sim/single_use.cr` uses one code and one refresh token many times at once, in seeded universes (`azu/sim`; its
+  first lines say how to run it). Run it after a change to `src/oauth/token_store.cr`; a failure names a seed to replay.
 - **The console** (`frontend/`) only calls `/api/v1` and decides nothing: a change of the API goes into `types/api.ts`, the
   contract and both drivers. It has no inline style or script and no `data:` font, or the content policy stops it; the tests
   in `frontend/e2e/live` see that, the ones on made-up data do not.

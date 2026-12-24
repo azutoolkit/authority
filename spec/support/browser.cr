@@ -3,9 +3,17 @@ class Browser
   getter client : Azu::Testing::Client
 
   def initialize
+    @client = Azu::Testing::Client.new(handlers: Browser.handlers)
+  end
+
+  # For the simulation, whose clients share its network and clock.
+  def initialize(@client : Azu::Testing::Client)
+  end
+
+  def self.handlers : Array(HTTP::Handler)
     # Azu keeps one CSRF handler for the process, which the last browser's chain holds; both chains end the same way
     Azu::Handler::CSRF.default(defer_secret: true).next = nil
-    @client = Azu::Testing::Client.new(handlers: Authority.handlers)
+    Authority.handlers
   end
 
   delegate get, post, to: @client
@@ -21,7 +29,7 @@ class Browser
   def self.of(user : Authority::User) : Browser
     new.tap do |browser|
       browser.sign_in(user)
-      browser.api("GET", "/me").status_code.should eq 200
+      raise "#{user.email} is not signed in" unless browser.api("GET", "/me").status_code == 200
     end
   end
 
@@ -35,7 +43,7 @@ class Browser
   end
 
   def submit_page(page, fields : Hash(String, String), action : String? = nil)
-    page.status_code.should eq 200
+    raise "the page answered #{page.status_code}, not 200" unless page.status_code == 200
     form = page.body.scan(/<form.*?<\/form>/m).map(&.[0]).find { |text| action.nil? || text.includes?(%(action="#{action}")) }
     form = form || raise "no form for #{action} on the page:\n#{page.body}"
     target = form.match!(/action="([^"]*)"/)[1]

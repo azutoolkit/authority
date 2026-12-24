@@ -98,6 +98,8 @@ test('an agent asks for a change, which happens once a person allows it', async 
   await page.goto('/ui/agents?tab=tokens')
   await page.getByRole('button', { name: 'Revoke Live test' }).first().click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Revoke' }).click()
+  // The button alone is no sign: it is out of reach as soon as the question covers the page
+  await expect(page.getByText('Live test is locked out')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Revoke Live test' })).toHaveCount(0)
   expect((await call('tools/list', {})).status()).toBe(401)
 })
