@@ -6,7 +6,7 @@ shards:
 
   authly:
     git: https://github.com/azutoolkit/authly.git
-    version: 2.3.6
+    version: 2.3.7
 
   azu:
     git: https://github.com/azutoolkit/azu.git

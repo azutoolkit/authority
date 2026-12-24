@@ -16,7 +16,7 @@ targets:
 dependencies:
   authly:
     github: azutoolkit/authly
-    version: ~> 2.3
+    version: "~> 2.3, >= 2.3.7"
   joobq:
     github: azutoolkit/joobq
     version: ~> 0.9
