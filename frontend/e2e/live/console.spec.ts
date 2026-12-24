@@ -39,7 +39,7 @@ test('signing in comes back to the page that was asked for, and every page loads
   await signIn(page, '/ui/audit?action=session.')
   await expect(page).toHaveURL(/\/ui\/audit\?action=session\./)
   await expect(heading(page, 'Audit log')).toBeVisible()
-  for (const [name, path] of Object.entries({ Overview: '', Users: 'users', Applications: 'clients', Scopes: 'scopes', Sessions: 'sessions', Permissions: 'consents', Settings: 'settings', 'Your account': 'account' })) {
+  for (const [name, path] of Object.entries({ Overview: '', Users: 'users', Applications: 'clients', Scopes: 'scopes', Sessions: 'sessions', Permissions: 'consents', Settings: 'settings', Agents: 'agents', 'Your account': 'account' })) {
     await page.goto(`/ui/${path}`)
     await expect(heading(page, name)).toBeVisible()
     await expect(page.locator('[data-slot=skeleton]')).toHaveCount(0)
@@ -68,6 +68,38 @@ test('an application is registered, changed and deleted', async ({ page }) => {
   await dialog.getByRole('button', { name: /Delete/ }).click()
   await expect(heading(page, 'Applications')).toBeVisible()
   await expect(page.getByText(name)).toHaveCount(0)
+})
+
+// Needs `authority worker` beside the server
+test('an agent asks for a change, which happens once a person allows it', async ({ page, request }) => {
+  await signIn(page, '/ui/agents?tab=tokens&new=yes')
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Name').fill('Live test')
+  await dialog.getByLabel('Access').click()
+  await page.getByRole('option', { name: 'Read, and ask for changes' }).click()
+  await dialog.getByLabel('Your password').fill(PASSWORD)
+  await dialog.getByRole('button', { name: 'Make the token' }).click()
+  const { mcpServers } = JSON.parse((await page.getByRole('dialog').locator('pre').textContent())!)
+  await page.getByRole('dialog').getByRole('button', { name: /saved/i }).click()
+
+  const email = `agent-${Date.now()}@example.com`
+  const call = (method: string, params: object) =>
+    request.post('/mcp', { headers: { ...mcpServers.authority.headers, Accept: 'application/json, text/event-stream' }, data: { jsonrpc: '2.0', id: 1, method, params } })
+  const asked = await call('tools/call', { name: 'users_invite', arguments: { email, name: 'Asked For' } })
+  expect(asked.status(), await asked.text()).toBe(200)
+
+  await page.goto('/ui/agents')
+  const card = page.getByRole('group', { name: 'Invite someone' }).filter({ hasText: email })
+  await card.getByRole('button', { name: 'Allow' }).click()
+  await expect(page.getByRole('row', { name: new RegExp(`Invite someone.*${email}.*done`) })).toBeVisible({ timeout: 20_000 })
+  await page.goto(`/ui/users?q=${email}`)
+  await expect(page.getByText(email)).toBeVisible()
+
+  await page.goto('/ui/agents?tab=tokens')
+  await page.getByRole('button', { name: 'Revoke Live test' }).first().click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Revoke' }).click()
+  await expect(page.getByRole('button', { name: 'Revoke Live test' })).toHaveCount(0)
+  expect((await call('tools/list', {})).status()).toBe(401)
 })
 
 test('a second factor is set up, asked for and turned off', async ({ page, browser }) => {

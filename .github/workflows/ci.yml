@@ -134,5 +134,6 @@ jobs:
         run: |
           AUTHORITY_ACCOUNT_PASSWORD="$E2E_PASSWORD" bin/authority accounts:create "$E2E_EMAIL" "Mia Laurent" --role super_admin
           bin/authority > server.log 2>&1 &
+          bin/authority worker > worker.log 2>&1 &
           timeout 30 sh -c 'until curl -fs localhost:4000/health > /dev/null; do sleep 0.5; done' || { cat server.log; exit 1; }
           cd frontend && pnpm test:e2e --trace off --workers 1

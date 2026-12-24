@@ -19,7 +19,9 @@ module Authority
 
   # The pages load nothing from elsewhere but the logos of applications. `form-action` is left out on purpose: browsers
   # apply it to the redirect after a form too, and the consent form ends at the application.
-  CONTENT_SECURITY_POLICY = "default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; " \
+  # The hash is the one style the console's lists of choices bring along (reka-ui, SelectViewport: it hides a scrollbar)
+  CONTENT_SECURITY_POLICY = "default-src 'none'; style-src 'self' 'sha256-60LHlRjW/B3CtzIoE/Lf1/NEDvko9efWMFaGVhHu/cs='; " \
+                            "script-src 'self'; font-src 'self'; connect-src 'self'; " \
                             "img-src 'self' data: https:; base-uri 'none'; frame-ancestors 'none'"
 
   # A typed array: handing Azu an array of a union of handler classes as Array(HTTP::Handler) corrupts it
@@ -58,8 +60,16 @@ module Authority
     end
   end
 
+  # What the server and the worker both need before the first request or job: settings that make sense, and the address,
+  # the stores and the pages of OAuth.
+  def self.prepare : Nil
+    Settings.check_environment
+    OAuth::Configuration.apply
+  end
+
   # Runs the worker until it is told to stop.
   def self.work : Nil
+    prepare
     # As the server does: production must not start a worker whose mail goes nowhere
     Azu::CONFIG.mail.check_boot!(Azu::CONFIG.strict_environment?)
     Housekeeping.start
