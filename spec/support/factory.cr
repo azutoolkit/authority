@@ -11,6 +11,11 @@ module Factory
     Authority::Actor.user(user(role))
   end
 
+  # What an authenticator app that knows *secret* shows now.
+  def self.app_code(secret : String) : String
+    Authority::Totp.code(Authority::Base32.decode(secret).not_nil!, Authority::Totp.step(Azu::Clock.now))
+  end
+
   def self.events(action : String) : Array(Authority::AuditEvent)
     Authority::AuditEvent.where(action: action).order_by(id: :asc).all
   end

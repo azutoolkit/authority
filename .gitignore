@@ -8,6 +8,7 @@
 # scratch files of `azu routes`, `azu config` and `azu console` (removed when the command ends)
 /tmp_routes_*.cr
 /tmp_config_*.cr
+/tmp_contracts_*.cr
 /.azu_console_*.cr
 /.azu_console.cr
 /node_modules/

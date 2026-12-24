@@ -33,6 +33,8 @@ module Authority
         "Wrong passwords in a row that lock an account for a while.", 3..100),
       Definition.new("lockout_minutes", :number, "15", "Sign-in", "Length of a lock in minutes",
         "How long a locked account refuses every password.", 1..1440),
+      Definition.new("two_factor_console", :flag, "false", "Sign-in", "Second factor for the console",
+        "Everyone who uses the console sets up an authenticator app before anything else."),
       Definition.new("session_hours", :number, "12", "Sessions", "Session lifetime in hours",
         "A person signs in again after this long, whatever they do.", 1..720),
       Definition.new("session_idle_minutes", :number, "120", "Sessions", "Idle time in minutes",
@@ -84,6 +86,10 @@ module Authority
       value("social_sign_up") == "true"
     end
 
+    def self.two_factor_console? : Bool
+      value("two_factor_console") == "true"
+    end
+
     def self.access_lifetime : Time::Span
       number("access_token_minutes").minutes
     end
@@ -123,6 +129,16 @@ module Authority
         AuthorityDB.insert.into(:settings)
           .values(id: CQL::ULIDCompat.generate, name: name, value: value, updated_by: actor.id)
           .on_conflict(:name).do_update(:value, :updated_by).commit
+      end
+      forget
+    end
+
+    # Goes back to the default.
+    def self.reset(name : String, actor : Actor) : Nil
+      raise Forbidden.new("Only an administrator changes settings") unless actor.role >= Role::Admin
+      entry = definition(name)
+      Audit.critical("setting.reset", actor, Audit::Target.new("setting", name, entry.label), {from: value(name), to: entry.default}) do
+        Setting.where(name: name).delete_all
       end
       forget
     end

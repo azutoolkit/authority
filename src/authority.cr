@@ -34,6 +34,7 @@ module Authority
       Azu::Handler::SecurityHeaders.new(content_security_policy: CONTENT_SECURITY_POLICY),
       Azu::Handler::Static.new(except: ["/templates"]),
       BrowserSession.new,
+      API::Gate.new,
       # Again inside the session, so that an error page still finds the browser's cookie and does not replace it
       Azu::Handler::Rescuer.new,
       Refusals.new,
@@ -84,3 +85,10 @@ require "./middleware/**"
 require "./mailers/**"
 require "./pages/**"
 require "./endpoints/**"
+require "./api/requests/**"
+require "./api/views/**"
+require "./api/endpoints/served"
+require "./api/**"
+
+# Here, so that `azu routes` and the dashboard list the API with the pages
+Azu::App.default.routes { mount Authority::API.app, at: Authority::API::PREFIX }

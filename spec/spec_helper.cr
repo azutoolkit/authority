@@ -15,12 +15,13 @@ CQL::ActiveRecord::SecurePassword.cost = 4
 
 Spec.before_suite do
   Authority.migrate!
-  Authority::SigningKeys.ring # made once: it takes a moment
+  AuthorityDB.exec("TRUNCATE signing_keys") # a run that was stopped may have left some
+  Authority::SigningKeys.ring               # made once: it takes a moment
   Authority::OAuth::Configuration.apply
 end
 
 Spec.before_each do
-  # Everything but the signing keys. The other tables hang off these
+  # Everything but the signing keys, which a spec that adds one drops. The other tables hang off these
   AuthorityDB.exec("TRUNCATE users, clients, audit_events, settings, scopes, identity_providers, token_revocations CASCADE")
   Authority::Settings.forget
   Azu::Mail.clear_deliveries

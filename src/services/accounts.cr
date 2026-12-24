@@ -1,6 +1,9 @@
 module Authority
   # Everything that changes an account, checked against who asks and written to the audit log.
   class Accounts
+    # How long the link of an invitation works
+    INVITATION = 7.days
+
     def initialize(@actor : Actor)
     end
 
@@ -25,6 +28,38 @@ module Authority
         event.update_columns(target_id: user.id)
         user
       end
+    end
+
+    # Makes an account for someone and mails them a link to set their password. Using it also confirms the address.
+    def invite(email : String, name : String, role : Role = Role::User) : User
+      user = create(email, name, role: role)
+      UserMailer.new.invitation(user, MailedLinks.issue(user, :reset_password, INVITATION)).deliver_later
+      user
+    end
+
+    # Mails a link to set a new password, for someone who asks an administrator instead of the sign-in page.
+    def send_password_link(user : User) : Nil
+      manage!(user)
+      raise Conflict.new("This account is disabled") unless user.enabled?
+      UserMailer.new.reset_password(user, MailedLinks.issue(user, :reset_password)).deliver_later
+      Audit.record("user.password_link", @actor, Audit::Target.user(user))
+    end
+
+    # Changes the name and the address. A new address has to be confirmed again; the old one is told about it.
+    def update(user : User, name : String, email : String) : User
+      manage!(user) unless own?(user)
+      address, before = User.normalize_email(email), user.email
+      check_identity(address, name.strip)
+      return user if address == before && name.strip == user.name
+
+      Audit.critical("user.update", @actor, Audit::Target.user(user), {email: address == before ? nil : address}) do
+        user.name = name.strip
+        user.email = address
+        user.email_verified_at = nil unless address == before
+        insert(user)
+      end
+      announce(user, before) unless address == before
+      user
     end
 
     def change_role(user : User, role : Role) : User
@@ -88,6 +123,26 @@ module Authority
       user
     end
 
+    def end_session(user : User, session : UserSession) : Nil
+      manage!(user) unless own?(user)
+      Audit.critical("session.revoke", @actor, Audit::Target.user(user), {session: session.id}) { Sessions.revoke(session) }
+    end
+
+    # Ends every session of the account, or all but *except*. Returns how many ended.
+    def end_sessions(user : User, except : UserSession? = nil) : Int64
+      manage!(user) unless own?(user)
+      Audit.critical("session.revoke_all", @actor, Audit::Target.user(user)) { Sessions.revoke_all(user, except: except) }
+    end
+
+    # Takes away the sign-in with another provider, unless it is the only way into the account.
+    def disconnect(user : User, identity : Identity) : Nil
+      manage!(user) unless own?(user)
+      if user.password_digest.nil? && Identity.where(user_id: user.id!).count == 1
+        raise Conflict.new("This is the only way to sign in to the account: set a password first")
+      end
+      Audit.critical("identity.disconnect", @actor, Audit::Target.user(user), {provider: identity.provider}) { identity.delete! }
+    end
+
     # Deletes the account and its sessions. The audit log keeps what the account did.
     def delete(user : User) : Nil
       manage!(user)
@@ -96,6 +151,12 @@ module Authority
       Audit.critical("user.delete", @actor, Audit::Target.user(user)) do
         guard_last_super_admin(user) { user.delete! }
       end
+    end
+
+    # Whoever reads the old address learns of it: a stolen session cannot take the account over unseen.
+    private def announce(user : User, before : String) : Nil
+      UserMailer.new.email_changed(user, before).deliver_later
+      Registrations.new(@actor).send_verification(user)
     end
 
     private def own?(user : User) : Bool

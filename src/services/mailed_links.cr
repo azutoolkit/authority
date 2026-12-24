@@ -15,11 +15,11 @@ module Authority
     end
 
     # A new token; one sent before for the same purpose stops working.
-    def self.issue(user : User, purpose : Purpose) : String
+    def self.issue(user : User, purpose : Purpose, lifetime : Time::Span = purpose.lifetime) : String
       token = Digests.token
       AccountToken.transaction do
         AccountToken.where(user_id: user.id!, purpose: purpose.name).delete_all
-        AccountToken.new(user.id!, purpose.name, Digests.of(token), user.email, Azu::Clock.now + purpose.lifetime).save!
+        AccountToken.new(user.id!, purpose.name, Digests.of(token), user.email, Azu::Clock.now + lifetime).save!
       end
       token
     end
