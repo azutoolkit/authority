@@ -1,0 +1,6 @@
+{% extends "mailers/layout.html.jinja" %}
+{% block content %}
+<p>An account was made for you. Choose a password to start using it:</p>
+<p><a href="{{ link | e }}" style="display:inline-block;padding:10px 16px;background:#c2410c;color:#ffffff;border-radius:6px;text-decoration:none">Choose a password</a></p>
+<p>The link works for seven days. After that, ask for a new one on the sign-in page with "Forgot your password?".</p>
+{% endblock %}

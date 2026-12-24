@@ -10,6 +10,25 @@ class Browser
 
   delegate get, post, to: @client
 
+  # Calls the administration API as the console does.
+  def api(method : String, path : String, body = nil, headers = HTTP::Headers{"X-Requested-With" => "authority"})
+    headers = headers.dup
+    headers["Content-Type"] = "application/json" if body
+    client.request(method, "/api/v1#{path}", headers: headers, body: body.try(&.to_json))
+  end
+
+  # A browser in which *user* is signed in, without going through the form.
+  def self.of(user : Authority::User) : Browser
+    new.tap do |browser|
+      browser.sign_in(user)
+      browser.api("GET", "/me").status_code.should eq 200
+    end
+  end
+
+  def self.of(role : Authority::Role) : Browser
+    of(Factory.user(role))
+  end
+
   # Opens the page at *path* and sends its form (the first, or the one with *action*) with *fields* filled in.
   def submit(path : String, fields : Hash(String, String), action : String? = nil)
     submit_page(get(path), fields, action)

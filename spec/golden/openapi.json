@@ -1,0 +1,4562 @@
+{
+  "components": {
+    "responses": {
+      "BadRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Azu.ErrorEnvelope"
+            }
+          }
+        },
+        "description": "The request could not be parsed."
+      },
+      "Forbidden": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Azu.ErrorEnvelope"
+            }
+          }
+        },
+        "description": "The authenticated principal is not allowed to perform this action."
+      },
+      "MethodNotAllowed": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Azu.ErrorEnvelope"
+            }
+          }
+        },
+        "description": "The HTTP method is not allowed for this resource.",
+        "headers": {
+          "Allow": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Azu.ErrorEnvelope"
+            }
+          }
+        },
+        "description": "Nothing is routed there, or the endpoint found nothing."
+      },
+      "Unauthorized": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Azu.ErrorEnvelope"
+            }
+          }
+        },
+        "description": "Authentication is required or failed.",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Azu.ErrorEnvelope"
+            }
+          }
+        },
+        "description": "The request Content-Type is not supported.",
+        "headers": {
+          "Accept": {
+            "schema": {
+              "type": "string"
+            }
+          },
+          "Accept-Post": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ValidationFailed": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Azu.ErrorEnvelope"
+            }
+          }
+        },
+        "description": "The request broke its contract."
+      }
+    },
+    "schemas": {
+      "Authority.API.AuditEventView": {
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actor_id": {
+            "type": "string"
+          },
+          "actor_name": {
+            "type": "string"
+          },
+          "actor_type": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "detail": {},
+          "id": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "outcome": {
+            "description": "ok, refused, failed, or pending when the server stopped in the middle",
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "target_id": {
+            "type": "string"
+          },
+          "target_name": {
+            "type": "string"
+          },
+          "target_type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "outcome",
+          "actor_type"
+        ],
+        "type": "object"
+      },
+      "Authority.API.ClientSecretView": {
+        "properties": {
+          "client": {
+            "$ref": "#/components/schemas/Authority.API.ClientView"
+          },
+          "secret": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "client"
+        ],
+        "type": "object"
+      },
+      "Authority.API.ClientView": {
+        "properties": {
+          "confidential": {
+            "description": "Whether it keeps a secret; an app in a browser or on a phone cannot",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "grant_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "homepage_uri": {
+            "type": "string"
+          },
+          "id": {
+            "description": "The OAuth client id",
+            "type": "string"
+          },
+          "logo_uri": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "post_logout_redirect_uris": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "previous_secret_expires_at": {
+            "description": "Until when the secret before this one still works",
+            "format": "date-time",
+            "type": "string"
+          },
+          "redirect_uris": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "secret_changed_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "confidential",
+          "enabled",
+          "redirect_uris",
+          "post_logout_redirect_uris",
+          "grant_types",
+          "scopes"
+        ],
+        "type": "object"
+      },
+      "Authority.API.ConsentView": {
+        "properties": {
+          "client": {
+            "$ref": "#/components/schemas/Authority.API.Reference"
+          },
+          "granted_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "user": {
+            "$ref": "#/components/schemas/Authority.API.Reference"
+          }
+        },
+        "required": [
+          "id",
+          "user",
+          "client",
+          "scopes",
+          "granted_at"
+        ],
+        "type": "object"
+      },
+      "Authority.API.EndedView": {
+        "properties": {
+          "ended": {
+            "description": "How many sessions ended",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ended"
+        ],
+        "type": "object"
+      },
+      "Authority.API.EnrolmentView": {
+        "properties": {
+          "secret": {
+            "type": "string"
+          },
+          "uri": {
+            "description": "The otpauth address to show as a QR code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret",
+          "uri"
+        ],
+        "type": "object"
+      },
+      "Authority.API.GrantTypeView": {
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "needs_secret": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "needs_secret"
+        ],
+        "type": "object"
+      },
+      "Authority.API.IdentityView": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "last_used_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "label"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Items.Authority.API.ConsentView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.ConsentView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Items.Authority.API.GrantTypeView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.GrantTypeView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Items.Authority.API.IdentityView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.IdentityView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Items.Authority.API.ProviderView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.ProviderView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Items.Authority.API.ScopeView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.ScopeView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Items.Authority.API.SessionView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.SessionView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Items.Authority.API.SettingView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.SettingView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Items.Authority.API.SigningKeyView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.SigningKeyView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Authority.API.MeView": {
+        "properties": {
+          "password_needed": {
+            "description": "Whether changes that protect the account ask for its password; without one they need a fresh sign-in",
+            "type": "boolean"
+          },
+          "recovery_codes_left": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "server": {
+            "$ref": "#/components/schemas/Authority.API.ServerView"
+          },
+          "session": {
+            "$ref": "#/components/schemas/Authority.API.SessionView"
+          },
+          "two_factor_required": {
+            "description": "Whether this server asks a second factor of this account; without one the rest of the API refuses it",
+            "type": "boolean"
+          },
+          "user": {
+            "$ref": "#/components/schemas/Authority.API.UserView"
+          }
+        },
+        "required": [
+          "user",
+          "session",
+          "two_factor_required",
+          "recovery_codes_left",
+          "password_needed",
+          "server"
+        ],
+        "type": "object"
+      },
+      "Authority.API.OverviewView": {
+        "properties": {
+          "clients": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "consents": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "disabled_users": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "locked_users": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "recent": {
+            "description": "The newest events of the audit log that changed something or were refused",
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.AuditEventView"
+            },
+            "type": "array"
+          },
+          "sessions": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sign_ins": {
+            "description": "Sign-ins of the last two weeks, one entry for each day in UTC",
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.OverviewView.Day"
+            },
+            "type": "array"
+          },
+          "two_factor_users": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "users": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "users",
+          "disabled_users",
+          "locked_users",
+          "two_factor_users",
+          "clients",
+          "sessions",
+          "consents",
+          "sign_ins",
+          "recent"
+        ],
+        "type": "object"
+      },
+      "Authority.API.OverviewView.Day": {
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "refused": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "signed_in": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "signed_in",
+          "refused"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Page.Authority.API.AuditEventView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.AuditEventView"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Page.Authority.API.ClientView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.ClientView"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Page.Authority.API.ConsentView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.ConsentView"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Page.Authority.API.SessionView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.SessionView"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Page.Authority.API.UserView": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Authority.API.UserView"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "Authority.API.ProviderView": {
+        "properties": {
+          "callback": {
+            "description": "What to register at the provider as the redirect address",
+            "type": "string"
+          },
+          "client_id": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tenant": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "configured",
+          "enabled",
+          "callback"
+        ],
+        "type": "object"
+      },
+      "Authority.API.RecoveryCodesView": {
+        "properties": {
+          "recovery_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "recovery_codes"
+        ],
+        "type": "object"
+      },
+      "Authority.API.Reference": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "Authority.API.ScopeView": {
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "description": "nil for a scope of OpenID Connect, which cannot be changed",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "standard": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "standard"
+        ],
+        "type": "object"
+      },
+      "Authority.API.ServerView": {
+        "properties": {
+          "issuer": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Authority.API.SessionView": {
+        "properties": {
+          "authenticated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "methods": {
+            "description": "How the person proved who they are, in RFC 8176 names: pwd, otp, mfa, fed",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "user": {
+            "$ref": "#/components/schemas/Authority.API.Reference"
+          },
+          "user_agent": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user",
+          "methods",
+          "current",
+          "authenticated_at",
+          "last_seen_at",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "Authority.API.SettingView": {
+        "properties": {
+          "default": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "help": {
+            "type": "string"
+          },
+          "kind": {
+            "description": "number or flag",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "locked": {
+            "description": "Whether the environment sets it, so that it cannot be changed here",
+            "type": "boolean"
+          },
+          "maximum": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "minimum": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "variable": {
+            "description": "The environment variable that sets it",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "group",
+          "label",
+          "help",
+          "value",
+          "default",
+          "locked",
+          "variable"
+        ],
+        "type": "object"
+      },
+      "Authority.API.SigningKeyView": {
+        "properties": {
+          "id": {
+            "description": "The kid of the tokens it signs",
+            "type": "string"
+          },
+          "signing": {
+            "type": "boolean"
+          },
+          "signs_from": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "signing",
+          "signs_from"
+        ],
+        "type": "object"
+      },
+      "Authority.API.UserView": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "disabled_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "email_verified": {
+            "type": "boolean"
+          },
+          "has_password": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "last_signed_in_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "locked_until": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "description": "active, locked (for a while, after wrong passwords) or disabled",
+            "type": "string"
+          },
+          "two_factor": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "name",
+          "role",
+          "status",
+          "email_verified",
+          "has_password",
+          "two_factor"
+        ],
+        "type": "object"
+      },
+      "Azu.ErrorEnvelope": {
+        "properties": {
+          "error": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "details": {
+                "type": [
+                  "object",
+                  "array",
+                  "string",
+                  "null"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "session": {
+        "in": "cookie",
+        "name": "authority",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "The administration API of the Authority console. A change also needs the header X-Requested-With: authority.",
+    "title": "Authority"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/audit-events": {
+      "get": {
+        "operationId": "Authority.API.AuditEvents.IndexEndpoint",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "description": "An action (user.role), or the start of one with a dot at the end (user.)",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "outcome",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "actor_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "target_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Part of the name of who did it or of what it was done to, or an address",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "description": "From this time on (RFC 3339)",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "description": "Before this time (RFC 3339)",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "description": "How many to give, 1 to 200",
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "description": "The next_cursor of the page before",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Page.Authority.API.AuditEventView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "Read the audit log",
+        "tags": [
+          "AuditEvents"
+        ],
+        "x-required-role": "viewer"
+      }
+    },
+    "/api/v1/audit-events/export": {
+      "get": {
+        "operationId": "Authority.API.AuditEvents.ExportEndpoint",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "description": "An action (user.role), or the start of one with a dot at the end (user.)",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "outcome",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "actor_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "target_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Part of the name of who did it or of what it was done to, or an address",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "description": "From this time on (RFC 3339)",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "description": "Before this time (RFC 3339)",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "description": "csv or json",
+              "enum": [
+                "csv",
+                "json"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Download the audit log",
+        "tags": [
+          "AuditEvents"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/clients": {
+      "get": {
+        "operationId": "Authority.API.Clients.IndexEndpoint",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "description": "How many to give, 1 to 200",
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "description": "The next_cursor of the page before",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Part of the name, or the client id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "description": "enabled or disabled",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Page.Authority.API.ClientView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "List the applications",
+        "tags": [
+          "Clients"
+        ],
+        "x-required-role": "viewer"
+      },
+      "post": {
+        "operationId": "Authority.API.Clients.CreateEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "confidential": {
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "grant_types": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "homepage_uri": {
+                    "type": "string"
+                  },
+                  "logo_uri": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "post_logout_redirect_uris": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "redirect_uris": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "scopes": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "name",
+                  "confidential"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.ClientSecretView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Register an application",
+        "tags": [
+          "Clients"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/clients/{id}": {
+      "delete": {
+        "operationId": "Authority.API.Clients.DeleteEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Delete an application",
+        "tags": [
+          "Clients"
+        ],
+        "x-required-role": "admin"
+      },
+      "get": {
+        "operationId": "Authority.API.Clients.ShowEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.ClientView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "Show an application",
+        "tags": [
+          "Clients"
+        ],
+        "x-required-role": "viewer"
+      },
+      "put": {
+        "operationId": "Authority.API.Clients.UpdateEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "confidential": {
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "grant_types": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "homepage_uri": {
+                    "type": "string"
+                  },
+                  "logo_uri": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "post_logout_redirect_uris": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "redirect_uris": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "scopes": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "name",
+                  "confidential"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.ClientView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Change an application",
+        "tags": [
+          "Clients"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/clients/{id}/disable": {
+      "post": {
+        "operationId": "Authority.API.Clients.DisableEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.ClientView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Disable an application",
+        "tags": [
+          "Clients"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/clients/{id}/enable": {
+      "post": {
+        "operationId": "Authority.API.Clients.EnableEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.ClientView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Enable an application",
+        "tags": [
+          "Clients"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/clients/{id}/secret": {
+      "post": {
+        "operationId": "Authority.API.Clients.SecretEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "overlap_hours": {
+                    "description": "How long the secret of now keeps working, 0 to 168",
+                    "format": "int32",
+                    "maximum": 168,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.ClientSecretView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Give an application a new secret",
+        "tags": [
+          "Clients"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/consents": {
+      "get": {
+        "operationId": "Authority.API.Consents.IndexEndpoint",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "description": "How many to give, 1 to 200",
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "description": "The next_cursor of the page before",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "user_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "client_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Page.Authority.API.ConsentView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "List what people allowed applications",
+        "tags": [
+          "Consents"
+        ],
+        "x-required-role": "viewer"
+      }
+    },
+    "/api/v1/consents/{id}": {
+      "delete": {
+        "operationId": "Authority.API.Consents.DeleteEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Take a permission back for someone",
+        "tags": [
+          "Consents"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/grant-types": {
+      "get": {
+        "operationId": "Authority.API.Clients.GrantTypesEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Items.Authority.API.GrantTypeView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "List what an application may be registered for",
+        "tags": [
+          "Clients"
+        ],
+        "x-required-role": "viewer"
+      }
+    },
+    "/api/v1/identity-providers": {
+      "get": {
+        "operationId": "Authority.API.Server.ProvidersEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Items.Authority.API.ProviderView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "List the providers people may sign in with",
+        "tags": [
+          "Server"
+        ],
+        "x-required-role": "viewer"
+      }
+    },
+    "/api/v1/identity-providers/{name}": {
+      "delete": {
+        "operationId": "Authority.API.Server.DeleteProviderEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Remove a provider",
+        "tags": [
+          "Server"
+        ],
+        "x-required-role": "admin"
+      },
+      "put": {
+        "operationId": "Authority.API.Server.SaveProviderEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "client_id": {
+                    "type": "string"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "secret": {
+                    "description": "Leave it out to keep the one that is set",
+                    "type": "string"
+                  },
+                  "tenant": {
+                    "description": "Microsoft only",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "client_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.ProviderView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Set a provider up",
+        "tags": [
+          "Server"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "Authority.API.Me.ShowEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.MeView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "Who is signed in",
+        "tags": [
+          "Me"
+        ],
+        "x-enrolment-exempt": true,
+        "x-required-role": "user"
+      },
+      "patch": {
+        "operationId": "Authority.API.Me.UpdateEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.UserView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "Change your name",
+        "tags": [
+          "Me"
+        ],
+        "x-required-role": "user"
+      }
+    },
+    "/api/v1/me/consents": {
+      "get": {
+        "operationId": "Authority.API.Me.ConsentsEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Items.Authority.API.ConsentView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "List the applications you allowed",
+        "tags": [
+          "Me"
+        ],
+        "x-required-role": "user"
+      }
+    },
+    "/api/v1/me/consents/{id}": {
+      "delete": {
+        "operationId": "Authority.API.Me.RevokeConsentEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "Take a permission back",
+        "tags": [
+          "Me"
+        ],
+        "x-required-role": "user"
+      }
+    },
+    "/api/v1/me/email": {
+      "put": {
+        "operationId": "Authority.API.Me.EmailEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.UserView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "Change your address",
+        "tags": [
+          "Me"
+        ],
+        "x-required-role": "user"
+      }
+    },
+    "/api/v1/me/identities": {
+      "get": {
+        "operationId": "Authority.API.Me.IdentitiesEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Items.Authority.API.IdentityView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "List the other providers you sign in with",
+        "tags": [
+          "Me"
+        ],
+        "x-required-role": "user"
+      }
+    },
+    "/api/v1/me/identities/{id}/disconnect": {
+      "post": {
+        "operationId": "Authority.API.Me.DisconnectEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "password": {
+                    "description": "The password of the account; leave it out when it has none",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "Stop signing in with another provider",
+        "tags": [
+          "Me"
+        ],
+        "x-required-role": "user"
+      }
+    },
+    "/api/v1/me/password": {
+      "put": {
+        "operationId": "Authority.API.Me.PasswordEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "current_password": {
+                    "description": "The password now; leave it out when the account has none",
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "password"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "Change your password",
+        "tags": [
+          "Me"
+        ],
+        "x-enrolment-exempt": true,
+        "x-required-role": "user"
+      }
+    },
+    "/api/v1/me/sessions": {
+      "delete": {
+        "operationId": "Authority.API.Me.EndOtherSessionsEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.EndedView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "Sign out everywhere else",
+        "tags": [
+          "Me"
+        ],
+        "x-required-role": "user"
+      },
+      "get": {
+        "operationId": "Authority.API.Me.SessionsEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Items.Authority.API.SessionView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "List where you are signed in",
+        "tags": [
+          "Me"
+        ],
+        "x-required-role": "user"
+      }
+    },
+    "/api/v1/me/sessions/{id}": {
+      "delete": {
+        "operationId": "Authority.API.Me.EndSessionEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "Sign out somewhere",
+        "tags": [
+          "Me"
+        ],
+        "x-required-role": "user"
+      }
+    },
+    "/api/v1/me/two-factor": {
+      "post": {
+        "operationId": "Authority.API.TwoFactor.StartEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "password": {
+                    "description": "The password of the account; leave it out when it has none",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.EnrolmentView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "Get a secret for an authenticator app",
+        "tags": [
+          "TwoFactor"
+        ],
+        "x-enrolment-exempt": true,
+        "x-required-role": "user"
+      }
+    },
+    "/api/v1/me/two-factor/confirm": {
+      "post": {
+        "operationId": "Authority.API.TwoFactor.ConfirmEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "code": {
+                    "description": "The code the authenticator app shows",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.RecoveryCodesView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "Turn two-factor authentication on",
+        "tags": [
+          "TwoFactor"
+        ],
+        "x-enrolment-exempt": true,
+        "x-required-role": "user"
+      }
+    },
+    "/api/v1/me/two-factor/disable": {
+      "post": {
+        "operationId": "Authority.API.TwoFactor.DisableEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "password": {
+                    "description": "The password of the account; leave it out when it has none",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "Turn two-factor authentication off",
+        "tags": [
+          "TwoFactor"
+        ],
+        "x-required-role": "user"
+      }
+    },
+    "/api/v1/me/two-factor/recovery-codes": {
+      "post": {
+        "operationId": "Authority.API.TwoFactor.RecoveryCodesEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "password": {
+                    "description": "The password of the account; leave it out when it has none",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.RecoveryCodesView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:user"
+            ]
+          }
+        ],
+        "summary": "Make new recovery codes",
+        "tags": [
+          "TwoFactor"
+        ],
+        "x-required-role": "user"
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "operationId": "Authority.API.Server.DocumentEndpoint",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "Describe this API",
+        "tags": [
+          "Server"
+        ],
+        "x-required-role": "viewer"
+      }
+    },
+    "/api/v1/overview": {
+      "get": {
+        "operationId": "Authority.API.Server.OverviewEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.OverviewView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "Count accounts, applications and sign-ins",
+        "tags": [
+          "Server"
+        ],
+        "x-required-role": "viewer"
+      }
+    },
+    "/api/v1/scopes": {
+      "get": {
+        "operationId": "Authority.API.Scopes.IndexEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Items.Authority.API.ScopeView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "List the scopes",
+        "tags": [
+          "Scopes"
+        ],
+        "x-required-role": "viewer"
+      },
+      "post": {
+        "operationId": "Authority.API.Scopes.CreateEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "description": {
+                    "description": "What people read when an application asks for it",
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "description"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.ScopeView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Add a scope",
+        "tags": [
+          "Scopes"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/scopes/{id}": {
+      "delete": {
+        "operationId": "Authority.API.Scopes.DeleteEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Delete a scope",
+        "tags": [
+          "Scopes"
+        ],
+        "x-required-role": "admin"
+      },
+      "patch": {
+        "operationId": "Authority.API.Scopes.UpdateEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "description"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.ScopeView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Change the description of a scope",
+        "tags": [
+          "Scopes"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/sessions": {
+      "get": {
+        "operationId": "Authority.API.Sessions.IndexEndpoint",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "description": "How many to give, 1 to 200",
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "description": "The next_cursor of the page before",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "user_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Page.Authority.API.SessionView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "List who is signed in",
+        "tags": [
+          "Sessions"
+        ],
+        "x-required-role": "viewer"
+      }
+    },
+    "/api/v1/sessions/{id}": {
+      "delete": {
+        "operationId": "Authority.API.Sessions.DeleteEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "End a session",
+        "tags": [
+          "Sessions"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "operationId": "Authority.API.Server.SettingsEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Items.Authority.API.SettingView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "List the settings",
+        "tags": [
+          "Server"
+        ],
+        "x-required-role": "viewer"
+      }
+    },
+    "/api/v1/settings/{name}": {
+      "delete": {
+        "operationId": "Authority.API.Server.ResetSettingEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.SettingView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Put a setting back to its default",
+        "tags": [
+          "Server"
+        ],
+        "x-required-role": "admin"
+      },
+      "put": {
+        "operationId": "Authority.API.Server.ChangeSettingEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.SettingView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Change a setting",
+        "tags": [
+          "Server"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/signing-keys": {
+      "get": {
+        "operationId": "Authority.API.Server.SigningKeysEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Items.Authority.API.SigningKeyView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "List the keys that sign tokens",
+        "tags": [
+          "Server"
+        ],
+        "x-required-role": "viewer"
+      },
+      "post": {
+        "operationId": "Authority.API.Server.RotateSigningKeysEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "immediately": {
+                    "description": "For a key that leaked: the new one signs at once and every token signed before stops working",
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Items.Authority.API.SigningKeyView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:super_admin"
+            ]
+          }
+        ],
+        "summary": "Make a new signing key",
+        "tags": [
+          "Server"
+        ],
+        "x-required-role": "super_admin"
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "operationId": "Authority.API.Users.IndexEndpoint",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "description": "How many to give, 1 to 200",
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "description": "The next_cursor of the page before",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Part of the name or email",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "description": "active, locked, disabled or unverified",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Page.Authority.API.UserView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "List the accounts",
+        "tags": [
+          "Users"
+        ],
+        "x-required-role": "viewer"
+      },
+      "post": {
+        "operationId": "Authority.API.Users.CreateEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "description": "user, viewer, admin or super_admin",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "name"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.UserView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Make an account and mail an invitation",
+        "tags": [
+          "Users"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/users/{id}": {
+      "delete": {
+        "operationId": "Authority.API.Users.DeleteEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Delete an account",
+        "tags": [
+          "Users"
+        ],
+        "x-required-role": "admin"
+      },
+      "get": {
+        "operationId": "Authority.API.Users.ShowEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.UserView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "Show an account",
+        "tags": [
+          "Users"
+        ],
+        "x-required-role": "viewer"
+      },
+      "patch": {
+        "operationId": "Authority.API.Users.UpdateEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.UserView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Change the name or address of an account",
+        "tags": [
+          "Users"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/users/{id}/disable": {
+      "post": {
+        "operationId": "Authority.API.Users.DisableEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.UserView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Disable an account and end its sessions",
+        "tags": [
+          "Users"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/users/{id}/enable": {
+      "post": {
+        "operationId": "Authority.API.Users.EnableEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.UserView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Enable an account",
+        "tags": [
+          "Users"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/users/{id}/identities": {
+      "get": {
+        "operationId": "Authority.API.Users.IdentitiesEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.Items.Authority.API.IdentityView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:viewer"
+            ]
+          }
+        ],
+        "summary": "List the other providers an account signs in with",
+        "tags": [
+          "Users"
+        ],
+        "x-required-role": "viewer"
+      }
+    },
+    "/api/v1/users/{id}/password-link": {
+      "post": {
+        "operationId": "Authority.API.Users.PasswordLinkEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Mail a link to set a new password",
+        "tags": [
+          "Users"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/users/{id}/role": {
+      "put": {
+        "operationId": "Authority.API.Users.RoleEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "role": {
+                    "description": "user, viewer, admin or super_admin",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "role"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.UserView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Give an account another role",
+        "tags": [
+          "Users"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/users/{id}/sessions": {
+      "delete": {
+        "operationId": "Authority.API.Users.EndSessionsEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.EndedView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "End the sessions of an account",
+        "tags": [
+          "Users"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/users/{id}/two-factor": {
+      "delete": {
+        "operationId": "Authority.API.Users.RemoveTwoFactorEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Turn off the second factor of an account",
+        "tags": [
+          "Users"
+        ],
+        "x-required-role": "admin"
+      }
+    },
+    "/api/v1/users/{id}/unlock": {
+      "post": {
+        "operationId": "Authority.API.Users.UnlockEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authority.API.UserView"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        },
+        "security": [
+          {
+            "session": [
+              "role:admin"
+            ]
+          }
+        ],
+        "summary": "Unlock an account",
+        "tags": [
+          "Users"
+        ],
+        "x-required-role": "admin"
+      }
+    }
+  }
+}

@@ -16,6 +16,11 @@ module Authority
       Authenticator.where(user_id: user.id!).where.not(confirmed_at: nil).exists?
     end
 
+    # Whether this server asks it of *user*.
+    def self.required?(user : User) : Bool
+      user.role_level.console? && Settings.two_factor_console?
+    end
+
     def initialize(@user : User, @actor : Actor)
     end
 

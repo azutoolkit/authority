@@ -1,0 +1,5 @@
+{% extends "mailers/layout.html.jinja" %}
+{% block content %}
+<p>The address of your account was changed to {{ email | e }}. This address no longer signs in.</p>
+<p>If this was not you, tell the people who run this server at once.</p>
+{% endblock %}

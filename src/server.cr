@@ -8,4 +8,6 @@ Authority::Settings.check_environment
 Authority::PublicAddress.warn_about_proxy
 Authority.migrate!
 Authority::OAuth::Configuration.apply
-Authority.start Authority.handlers
+handlers = Authority.handlers
+Authority::API.app.validate_pipeline!(handlers) # see src/initializers/mounted_boot.cr
+Authority.start handlers

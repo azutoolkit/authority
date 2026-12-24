@@ -35,6 +35,12 @@ module Authority
       session.revoked_at.nil? && session.expires_at > now && now - session.last_seen_at < Settings.session_idle_time
     end
 
+    # The sessions somebody can still use.
+    def self.live(now : Time = Azu::Clock.now)
+      seen = now - Settings.session_idle_time
+      UserSession.where(revoked_at: nil).where { (expires_at > now) & (last_seen_at > seen) }
+    end
+
     def self.revoke(session : UserSession) : Nil
       UserSession.where(id: session.id!, revoked_at: nil).update_all(revoked_at: Azu::Clock.now)
     end

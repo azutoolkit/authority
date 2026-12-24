@@ -74,6 +74,7 @@ Read it there instead of answering from memory: these libraries change between r
 | `src/requests/` | Input contracts: `Azu::Request` structs with `validate` |
 | `src/pages/` and `public/templates/` | Response pages and their Jinja templates |
 | `src/services/` | Business logic the endpoints call |
+| `src/api/` | The administration API for the console: `/api/v1`, described at `/api/v1/openapi.json` |
 | `src/oauth/` | How Authly is configured, and its stores on PostgreSQL and Redis |
 | `src/middleware/` | The browser's session, `OAuthHandler` (in front of `Authly::Handler`), refusals as responses |
 | `src/mailers/` | Mail. It is queued, and sent by the worker: `authority worker` (also in development) |
@@ -115,6 +116,11 @@ This is a server that other applications trust to say who someone is. On top of 
   `src/oauth/configuration.cr`, or `src/middleware/oauth_handler.cr` for what must happen before it.
 - **What may happen once is claimed with one `UPDATE`** (`Claim.won?`): a code, a mailed link, a device decision. A model's
   `update_all` reads the keys first, so two requests can both believe they won.
+- **The administration API** (`src/api/`, `/api/v1`) is an Azu app of its own. Every route and the role it needs is a line in
+  `src/api/routes.cr`: do not write `get "/x"` in an endpoint there, which would also put it on the site. An endpoint calls
+  a service and wraps the answer in a view (`src/api/views/`); it checks no permission itself. Name services in full there
+  (`Authority::Clients`): `Clients` is the module of endpoints.
+- A change to the API changes `spec/golden/*.json`: `UPDATE_GOLDEN=1 crystal spec spec/golden`, and read the difference.
 - Redirect with `Redirects.send` in a handler (`HTTP::Server::Response#redirect` encodes the address a second time) and with
   `ReturnPath` for an address that came from the browser.
 - The pages work without JavaScript, and the content security policy allows none. Form writes carry `_csrf`.

@@ -1,0 +1,76 @@
+module Authority::API
+  # Every route and what it needs. A `get` needs at least a viewer and a change an administrator, unless the line says
+  # otherwise; what an administrator may do to whom is the services' to decide. `enrolment_exempt` routes answer someone
+  # who still has to set up a second factor.
+  private def self.draw(app : Azu::App) : Nil
+    app.config.install_preset_hooks!
+    app.router.around_dispatch(Answers.new)
+    app.routes do
+      get "/me", Me::ShowEndpoint, role: :user, enrolment_exempt: true, summary: "Who is signed in"
+      patch "/me", Me::UpdateEndpoint, role: :user, summary: "Change your name"
+      put "/me/email", Me::EmailEndpoint, role: :user, summary: "Change your address"
+      put "/me/password", Me::PasswordEndpoint, role: :user, enrolment_exempt: true, success_status: 204, summary: "Change your password"
+      get "/me/sessions", Me::SessionsEndpoint, role: :user, summary: "List where you are signed in"
+      delete "/me/sessions", Me::EndOtherSessionsEndpoint, role: :user, summary: "Sign out everywhere else"
+      delete "/me/sessions/:id", Me::EndSessionEndpoint, role: :user, success_status: 204, summary: "Sign out somewhere"
+      get "/me/consents", Me::ConsentsEndpoint, role: :user, summary: "List the applications you allowed"
+      delete "/me/consents/:id", Me::RevokeConsentEndpoint, role: :user, success_status: 204, summary: "Take a permission back"
+      get "/me/identities", Me::IdentitiesEndpoint, role: :user, summary: "List the other providers you sign in with"
+      post "/me/identities/:id/disconnect", Me::DisconnectEndpoint, role: :user, success_status: 204, summary: "Stop signing in with another provider"
+
+      post "/me/two-factor", TwoFactor::StartEndpoint, role: :user, enrolment_exempt: true, success_status: 201, summary: "Get a secret for an authenticator app"
+      post "/me/two-factor/confirm", TwoFactor::ConfirmEndpoint, role: :user, enrolment_exempt: true, summary: "Turn two-factor authentication on"
+      post "/me/two-factor/recovery-codes", TwoFactor::RecoveryCodesEndpoint, role: :user, summary: "Make new recovery codes"
+      post "/me/two-factor/disable", TwoFactor::DisableEndpoint, role: :user, success_status: 204, summary: "Turn two-factor authentication off"
+
+      get "/overview", Server::OverviewEndpoint, summary: "Count accounts, applications and sign-ins"
+      get "/openapi.json", Server::DocumentEndpoint, summary: "Describe this API"
+
+      get "/users", Users::IndexEndpoint, summary: "List the accounts"
+      post "/users", Users::CreateEndpoint, success_status: 201, summary: "Make an account and mail an invitation"
+      get "/users/:id", Users::ShowEndpoint, summary: "Show an account"
+      patch "/users/:id", Users::UpdateEndpoint, summary: "Change the name or address of an account"
+      delete "/users/:id", Users::DeleteEndpoint, success_status: 204, summary: "Delete an account"
+      put "/users/:id/role", Users::RoleEndpoint, summary: "Give an account another role"
+      post "/users/:id/disable", Users::DisableEndpoint, summary: "Disable an account and end its sessions"
+      post "/users/:id/enable", Users::EnableEndpoint, summary: "Enable an account"
+      post "/users/:id/unlock", Users::UnlockEndpoint, summary: "Unlock an account"
+      post "/users/:id/password-link", Users::PasswordLinkEndpoint, success_status: 204, summary: "Mail a link to set a new password"
+      delete "/users/:id/two-factor", Users::RemoveTwoFactorEndpoint, success_status: 204, summary: "Turn off the second factor of an account"
+      delete "/users/:id/sessions", Users::EndSessionsEndpoint, summary: "End the sessions of an account"
+      get "/users/:id/identities", Users::IdentitiesEndpoint, summary: "List the other providers an account signs in with"
+
+      get "/clients", Clients::IndexEndpoint, summary: "List the applications"
+      post "/clients", Clients::CreateEndpoint, success_status: 201, summary: "Register an application"
+      get "/clients/:id", Clients::ShowEndpoint, summary: "Show an application"
+      put "/clients/:id", Clients::UpdateEndpoint, summary: "Change an application"
+      delete "/clients/:id", Clients::DeleteEndpoint, success_status: 204, summary: "Delete an application"
+      post "/clients/:id/secret", Clients::SecretEndpoint, summary: "Give an application a new secret"
+      post "/clients/:id/disable", Clients::DisableEndpoint, summary: "Disable an application"
+      post "/clients/:id/enable", Clients::EnableEndpoint, summary: "Enable an application"
+      get "/grant-types", Clients::GrantTypesEndpoint, summary: "List what an application may be registered for"
+
+      get "/scopes", Scopes::IndexEndpoint, summary: "List the scopes"
+      post "/scopes", Scopes::CreateEndpoint, success_status: 201, summary: "Add a scope"
+      patch "/scopes/:id", Scopes::UpdateEndpoint, summary: "Change the description of a scope"
+      delete "/scopes/:id", Scopes::DeleteEndpoint, success_status: 204, summary: "Delete a scope"
+
+      get "/sessions", Sessions::IndexEndpoint, summary: "List who is signed in"
+      delete "/sessions/:id", Sessions::DeleteEndpoint, success_status: 204, summary: "End a session"
+      get "/consents", Consents::IndexEndpoint, summary: "List what people allowed applications"
+      delete "/consents/:id", Consents::DeleteEndpoint, success_status: 204, summary: "Take a permission back for someone"
+
+      get "/audit-events", AuditEvents::IndexEndpoint, summary: "Read the audit log"
+      get "/audit-events/export", AuditEvents::ExportEndpoint, role: :admin, summary: "Download the audit log"
+
+      get "/settings", Server::SettingsEndpoint, summary: "List the settings"
+      put "/settings/:name", Server::ChangeSettingEndpoint, summary: "Change a setting"
+      delete "/settings/:name", Server::ResetSettingEndpoint, summary: "Put a setting back to its default"
+      get "/identity-providers", Server::ProvidersEndpoint, summary: "List the providers people may sign in with"
+      put "/identity-providers/:name", Server::SaveProviderEndpoint, summary: "Set a provider up"
+      delete "/identity-providers/:name", Server::DeleteProviderEndpoint, success_status: 204, summary: "Remove a provider"
+      get "/signing-keys", Server::SigningKeysEndpoint, summary: "List the keys that sign tokens"
+      post "/signing-keys", Server::RotateSigningKeysEndpoint, role: :super_admin, success_status: 201, summary: "Make a new signing key"
+    end
+  end
+end

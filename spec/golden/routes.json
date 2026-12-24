@@ -1,0 +1,2701 @@
+{
+  "admin DELETE /clients/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such application"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin DELETE /consents/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such consent"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin DELETE /identity-providers/:name": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "x is not set up"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin DELETE /me/consents/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "You allowed no such application"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin DELETE /me/sessions": {
+    "body": {
+      "ended": "integer"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin DELETE /me/sessions/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such session"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin DELETE /scopes/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such scope"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin DELETE /sessions/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such session"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin DELETE /settings/:name": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no setting named x"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin DELETE /users/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such account"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin DELETE /users/:id/sessions": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such account"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin DELETE /users/:id/two-factor": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such account"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin GET /audit-events": {
+    "body": {
+      "items": "array",
+      "next_cursor": "string"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /audit-events/export": {
+    "body": "text",
+    "cache-control": "no-cache",
+    "content-disposition": "attachment; filename=\"audit-<time>.csv\"",
+    "content-type": "text/csv",
+    "status": 200
+  },
+  "admin GET /clients": {
+    "body": {
+      "items": "array",
+      "next_cursor": "null"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /clients/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such application"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin GET /consents": {
+    "body": {
+      "items": "array",
+      "next_cursor": "null"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /grant-types": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /identity-providers": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /me": {
+    "body": {
+      "password_needed": "boolean",
+      "recovery_codes_left": "integer",
+      "server": {
+        "issuer": "string",
+        "version": "string"
+      },
+      "session": {
+        "authenticated_at": "string",
+        "current": "boolean",
+        "expires_at": "string",
+        "id": "string",
+        "ip": "string",
+        "last_seen_at": "string",
+        "methods": "array",
+        "user": {
+          "id": "string",
+          "name": "string"
+        },
+        "user_agent": "null"
+      },
+      "two_factor_required": "boolean",
+      "user": {
+        "created_at": "string",
+        "disabled_at": "null",
+        "email": "string",
+        "email_verified": "boolean",
+        "has_password": "boolean",
+        "id": "string",
+        "last_signed_in_at": "string",
+        "locked_until": "null",
+        "name": "string",
+        "role": "string",
+        "status": "string",
+        "two_factor": "boolean"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /me/consents": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /me/identities": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /me/sessions": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /openapi.json": {
+    "body": "the document",
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /overview": {
+    "body": {
+      "clients": "integer",
+      "consents": "integer",
+      "disabled_users": "integer",
+      "locked_users": "integer",
+      "recent": "array",
+      "sessions": "integer",
+      "sign_ins": "array",
+      "two_factor_users": "integer",
+      "users": "integer"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /scopes": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /sessions": {
+    "body": {
+      "items": "array",
+      "next_cursor": "string"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /settings": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /signing-keys": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /users": {
+    "body": {
+      "items": "array",
+      "next_cursor": "string"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /users/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such account"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin GET /users/:id/identities": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such account"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin PATCH /me": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: name\n  parsing Authority::API::ProfileRequest#name at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "admin PATCH /scopes/:id": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: description\n  parsing Authority::API::ScopeUpdateRequest#description at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "admin PATCH /users/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such account"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin POST /clients": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: name\n  parsing Authority::API::ClientRequest#name at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "admin POST /clients/:id/disable": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such application"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin POST /clients/:id/enable": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such application"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin POST /clients/:id/secret": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such application"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin POST /me/identities/:id/disconnect": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such sign-in"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin POST /me/two-factor": {
+    "body": {
+      "error": {
+        "code": "password_required",
+        "details": null,
+        "message": "The password is not right"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "admin POST /me/two-factor/confirm": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: code\n  parsing Authority::API::CodeRequest#code at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "admin POST /me/two-factor/disable": {
+    "body": {
+      "error": {
+        "code": "password_required",
+        "details": null,
+        "message": "The password is not right"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "admin POST /me/two-factor/recovery-codes": {
+    "body": {
+      "error": {
+        "code": "password_required",
+        "details": null,
+        "message": "The password is not right"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "admin POST /scopes": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: name\n  parsing Authority::API::ScopeCreateRequest#name at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "admin POST /signing-keys": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "admin POST /users": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: email\n  parsing Authority::API::UserCreateRequest#email at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "admin POST /users/:id/disable": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such account"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin POST /users/:id/enable": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such account"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin POST /users/:id/password-link": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such account"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin POST /users/:id/unlock": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such account"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin PUT /clients/:id": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: name\n  parsing Authority::API::ClientRequest#name at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "admin PUT /identity-providers/:name": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: client_id\n  parsing Authority::API::ProviderRequest#client_id at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "admin PUT /me/email": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: email\n  parsing Authority::API::EmailChangeRequest#email at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "admin PUT /me/password": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: password\n  parsing Authority::API::PasswordChangeRequest#password at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "admin PUT /settings/:name": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: value\n  parsing Authority::API::SettingRequest#value at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "admin PUT /users/:id/role": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: role\n  parsing Authority::API::RoleRequest#role at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "anonymous DELETE /clients/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous DELETE /consents/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous DELETE /identity-providers/:name": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous DELETE /me/consents/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous DELETE /me/sessions": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous DELETE /me/sessions/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous DELETE /scopes/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous DELETE /sessions/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous DELETE /settings/:name": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous DELETE /users/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous DELETE /users/:id/sessions": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous DELETE /users/:id/two-factor": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /audit-events": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /audit-events/export": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /clients": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /clients/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /consents": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /grant-types": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /identity-providers": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /me": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /me/consents": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /me/identities": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /me/sessions": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /openapi.json": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /overview": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /scopes": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /sessions": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /settings": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /signing-keys": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /users": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /users/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /users/:id/identities": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous PATCH /me": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous PATCH /scopes/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous PATCH /users/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /clients": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /clients/:id/disable": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /clients/:id/enable": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /clients/:id/secret": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /me/identities/:id/disconnect": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /me/two-factor": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /me/two-factor/confirm": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /me/two-factor/disable": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /me/two-factor/recovery-codes": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /scopes": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /signing-keys": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /users": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /users/:id/disable": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /users/:id/enable": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /users/:id/password-link": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /users/:id/unlock": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous PUT /clients/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous PUT /identity-providers/:name": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous PUT /me/email": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous PUT /me/password": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous PUT /settings/:name": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous PUT /users/:id/role": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "user DELETE /clients/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user DELETE /consents/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user DELETE /identity-providers/:name": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user DELETE /me/consents/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "You allowed no such application"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "user DELETE /me/sessions": {
+    "body": {
+      "ended": "integer"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "user DELETE /me/sessions/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such session"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "user DELETE /scopes/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user DELETE /sessions/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user DELETE /settings/:name": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user DELETE /users/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user DELETE /users/:id/sessions": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user DELETE /users/:id/two-factor": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /audit-events": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /audit-events/export": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /clients": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /clients/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /consents": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /grant-types": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /identity-providers": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /me": {
+    "body": {
+      "password_needed": "boolean",
+      "recovery_codes_left": "integer",
+      "server": {
+        "issuer": "string",
+        "version": "string"
+      },
+      "session": {
+        "authenticated_at": "string",
+        "current": "boolean",
+        "expires_at": "string",
+        "id": "string",
+        "ip": "string",
+        "last_seen_at": "string",
+        "methods": "array",
+        "user": {
+          "id": "string",
+          "name": "string"
+        },
+        "user_agent": "null"
+      },
+      "two_factor_required": "boolean",
+      "user": {
+        "created_at": "string",
+        "disabled_at": "null",
+        "email": "string",
+        "email_verified": "boolean",
+        "has_password": "boolean",
+        "id": "string",
+        "last_signed_in_at": "string",
+        "locked_until": "null",
+        "name": "string",
+        "role": "string",
+        "status": "string",
+        "two_factor": "boolean"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "user GET /me/consents": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "user GET /me/identities": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "user GET /me/sessions": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "user GET /openapi.json": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /overview": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /scopes": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /sessions": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /settings": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /signing-keys": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /users": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /users/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /users/:id/identities": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user PATCH /me": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: name\n  parsing Authority::API::ProfileRequest#name at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "user PATCH /scopes/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user PATCH /users/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /clients": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /clients/:id/disable": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /clients/:id/enable": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /clients/:id/secret": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /me/identities/:id/disconnect": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such sign-in"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "user POST /me/two-factor": {
+    "body": {
+      "error": {
+        "code": "password_required",
+        "details": null,
+        "message": "The password is not right"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /me/two-factor/confirm": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: code\n  parsing Authority::API::CodeRequest#code at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "user POST /me/two-factor/disable": {
+    "body": {
+      "error": {
+        "code": "password_required",
+        "details": null,
+        "message": "The password is not right"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /me/two-factor/recovery-codes": {
+    "body": {
+      "error": {
+        "code": "password_required",
+        "details": null,
+        "message": "The password is not right"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /scopes": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /signing-keys": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /users": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /users/:id/disable": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /users/:id/enable": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /users/:id/password-link": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /users/:id/unlock": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user PUT /clients/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user PUT /identity-providers/:name": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user PUT /me/email": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: email\n  parsing Authority::API::EmailChangeRequest#email at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "user PUT /me/password": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: password\n  parsing Authority::API::PasswordChangeRequest#password at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "user PUT /settings/:name": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user PUT /users/:id/role": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer DELETE /clients/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer DELETE /consents/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer DELETE /identity-providers/:name": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer DELETE /me/consents/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "You allowed no such application"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "viewer DELETE /me/sessions": {
+    "body": {
+      "ended": "integer"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer DELETE /me/sessions/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such session"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "viewer DELETE /scopes/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer DELETE /sessions/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer DELETE /settings/:name": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer DELETE /users/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer DELETE /users/:id/sessions": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer DELETE /users/:id/two-factor": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer GET /audit-events": {
+    "body": {
+      "items": "array",
+      "next_cursor": "string"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /audit-events/export": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer GET /clients": {
+    "body": {
+      "items": "array",
+      "next_cursor": "null"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /clients/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such application"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "viewer GET /consents": {
+    "body": {
+      "items": "array",
+      "next_cursor": "null"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /grant-types": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /identity-providers": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /me": {
+    "body": {
+      "password_needed": "boolean",
+      "recovery_codes_left": "integer",
+      "server": {
+        "issuer": "string",
+        "version": "string"
+      },
+      "session": {
+        "authenticated_at": "string",
+        "current": "boolean",
+        "expires_at": "string",
+        "id": "string",
+        "ip": "string",
+        "last_seen_at": "string",
+        "methods": "array",
+        "user": {
+          "id": "string",
+          "name": "string"
+        },
+        "user_agent": "null"
+      },
+      "two_factor_required": "boolean",
+      "user": {
+        "created_at": "string",
+        "disabled_at": "null",
+        "email": "string",
+        "email_verified": "boolean",
+        "has_password": "boolean",
+        "id": "string",
+        "last_signed_in_at": "string",
+        "locked_until": "null",
+        "name": "string",
+        "role": "string",
+        "status": "string",
+        "two_factor": "boolean"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /me/consents": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /me/identities": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /me/sessions": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /openapi.json": {
+    "body": "the document",
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /overview": {
+    "body": {
+      "clients": "integer",
+      "consents": "integer",
+      "disabled_users": "integer",
+      "locked_users": "integer",
+      "recent": "array",
+      "sessions": "integer",
+      "sign_ins": "array",
+      "two_factor_users": "integer",
+      "users": "integer"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /scopes": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /sessions": {
+    "body": {
+      "items": "array",
+      "next_cursor": "string"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /settings": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /signing-keys": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /users": {
+    "body": {
+      "items": "array",
+      "next_cursor": "string"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /users/:id": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such account"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "viewer GET /users/:id/identities": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such account"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "viewer PATCH /me": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: name\n  parsing Authority::API::ProfileRequest#name at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "viewer PATCH /scopes/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer PATCH /users/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /clients": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /clients/:id/disable": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /clients/:id/enable": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /clients/:id/secret": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /me/identities/:id/disconnect": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such sign-in"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "viewer POST /me/two-factor": {
+    "body": {
+      "error": {
+        "code": "password_required",
+        "details": null,
+        "message": "The password is not right"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /me/two-factor/confirm": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: code\n  parsing Authority::API::CodeRequest#code at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "viewer POST /me/two-factor/disable": {
+    "body": {
+      "error": {
+        "code": "password_required",
+        "details": null,
+        "message": "The password is not right"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /me/two-factor/recovery-codes": {
+    "body": {
+      "error": {
+        "code": "password_required",
+        "details": null,
+        "message": "The password is not right"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /scopes": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /signing-keys": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /users": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /users/:id/disable": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /users/:id/enable": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /users/:id/password-link": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /users/:id/unlock": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer PUT /clients/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer PUT /identity-providers/:name": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer PUT /me/email": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: email\n  parsing Authority::API::EmailChangeRequest#email at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "viewer PUT /me/password": {
+    "body": {
+      "error": {
+        "code": "validation_failed",
+        "details": null,
+        "message": "Missing JSON attribute: password\n  parsing Authority::API::PasswordChangeRequest#password at line 1, column 1"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 422
+  },
+  "viewer PUT /settings/:name": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer PUT /users/:id/role": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  }
+}
