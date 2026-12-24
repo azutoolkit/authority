@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "vintage/landing/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: crystallang/crystal:1.22.3
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: authority
+          POSTGRES_PASSWORD: authority
+        options: --health-cmd "pg_isready -U authority" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # The image's binutils ld overflows the symbol version index of a large Crystal binary; lld does not
+      CC: cc -fuse-ld=lld
+      DATABASE_URL: postgres://authority:authority@postgres:5432/authority_test
+      REDIS_URL: redis://redis:6379/9
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system dependencies
+        run: |
+          apt-get update
+          apt-get install -y libreadline-dev libevent-dev libssl-dev libxml2-dev libyaml-dev libgmp-dev lld
+      - uses: actions/cache@v4
+        with:
+          path: |
+            lib
+            ~/.cache/crystal
+          key: crystal-1.22.3-${{ hashFiles('shard.lock') }}
+      - name: Install shards
+        run: shards install --frozen
+      - name: Check formatting
+        run: crystal tool format --check src spec
+      - name: Lint
+        run: crystal run lib/ameba/bin/ameba.cr -- src
+      - name: Run the specs
+        run: crystal spec
+      - name: Build
+        run: shards build
