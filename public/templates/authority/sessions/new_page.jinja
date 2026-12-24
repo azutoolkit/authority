@@ -1,0 +1,22 @@
+{% extends "authority/layout.jinja" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div><h1>Sign in</h1></div>
+<form class="stack" action="/sign-in" method="post">
+  {{ csrf_tag | safe }}
+  <input type="hidden" name="return_to" value="{{ return_to | e }}">
+  <label>Email <input type="email" name="email" value="{{ email | e }}" autocomplete="username" required maxlength="254"{% if email == "" %} autofocus{% endif %}></label>
+  <label>Password <input type="password" name="password" autocomplete="current-password" required{% if email != "" %} autofocus{% endif %}></label>
+  <button class="primary" type="submit">Sign in</button>
+</form>
+{% if providers | length > 0 %}
+<p class="or">or</p>
+<form class="stack" action="/sign-in/with" method="post">
+  {{ csrf_tag | safe }}
+  <input type="hidden" name="return_to" value="{{ return_to | e }}">
+  {% for provider in providers %}<button type="submit" name="provider" value="{{ provider.name | e }}">Continue with {{ provider.label | e }}</button>{% endfor %}
+</form>
+{% endif %}
+<p class="foot"><a href="/forgot-password">Forgot your password?</a></p>
+{% if sign_up %}<p class="foot">No account yet? <a href="{{ sign_up_path | e }}">Sign up</a></p>{% endif %}
+{% endblock %}

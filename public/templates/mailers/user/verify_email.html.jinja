@@ -1,0 +1,6 @@
+{% extends "mailers/layout.html.jinja" %}
+{% block content %}
+<p>Confirm that this is your address:</p>
+<p><a href="{{ link | e }}" style="display:inline-block;padding:10px 16px;background:#c2410c;color:#ffffff;border-radius:6px;text-decoration:none">Confirm your address</a></p>
+<p>The link works for a day. If you did not sign up, ignore this mail.</p>
+{% endblock %}

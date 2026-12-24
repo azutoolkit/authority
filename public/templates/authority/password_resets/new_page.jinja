@@ -1,0 +1,11 @@
+{% extends "authority/layout.jinja" %}
+{% block title %}Forgot your password{% endblock %}
+{% block content %}
+<div><h1>Forgot your password?</h1><p class="lead">We send you a link to set a new one.</p></div>
+<form class="stack" action="/forgot-password" method="post">
+  {{ csrf_tag | safe }}
+  <label>Email <input type="email" name="email" value="{{ email | e }}" autocomplete="username" required maxlength="254" autofocus></label>
+  <button class="primary" type="submit">Send the link</button>
+</form>
+<p class="foot"><a href="/sign-in">Back to sign in</a></p>
+{% endblock %}

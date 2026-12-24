@@ -1,0 +1,6 @@
+{% extends "mailers/layout.html.jinja" %}
+{% block content %}
+<p>Somebody, hopefully you, tried to sign up with this address. You have an account already. If you forgot the password, set a new one:</p>
+<p><a href="{{ link | e }}" style="display:inline-block;padding:10px 16px;background:#c2410c;color:#ffffff;border-radius:6px;text-decoration:none">Set a new password</a></p>
+<p>If it was not you, ignore this mail.</p>
+{% endblock %}

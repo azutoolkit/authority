@@ -23,11 +23,12 @@ COPY --from=build /app/bin/authority ./authority
 COPY --from=build /app/public ./public
 USER app
 
-# DATABASE_URL and REDIS_URL are required:
+# DATABASE_URL, REDIS_URL, AUTHORITY_URL, MAIL_URL, SESSION_SECRET and AUTHORITY_SECRETS_KEY are required:
 # pass them with `docker run -e`; .dockerignore keeps .env* out of the image.
 # TZ: Crystal cannot read the zone from /etc/localtime on this base image; override with `-e TZ=...`.
 ENV CRYSTAL_ENV=production HOST=0.0.0.0 PORT=4000 TZ=UTC
 EXPOSE 4000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
   CMD curl -fsS "http://127.0.0.1:${PORT}/health" || exit 1
+# `./authority worker` sends the mail: run it as a second container with the same environment.
 CMD ["./authority"]

@@ -1,0 +1,13 @@
+{% extends "authority/layout.jinja" %}
+{% block title %}Allow {{ application | e }}{% endblock %}
+{% block content %}
+<div><h1>Allow {{ application | e }} on your device?</h1><p class="lead">Signed in as {{ email | e }}. Check that your device shows <code>{{ user_code | e }}</code>.</p></div>
+<p>It will be able to:</p>
+<ul class="scopes">{% for scope in scopes %}<li>{{ scope | e }}</li>{% endfor %}</ul>
+<form class="choices" action="/device/decision" method="post">
+  {{ csrf_tag | safe }}
+  <input type="hidden" name="user_code" value="{{ user_code | e }}">
+  <button type="submit" name="decision" value="refuse">Refuse</button>
+  <button class="primary" type="submit" name="decision" value="allow">Allow</button>
+</form>
+{% endblock %}

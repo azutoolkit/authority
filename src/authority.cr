@@ -17,6 +17,11 @@ module Authority
     config.templates.path = "./public/templates"
   end
 
+  # The pages load nothing from elsewhere but the logos of applications. `form-action` is left out on purpose: browsers
+  # apply it to the redirect after a form too, and the consent form ends at the application.
+  CONTENT_SECURITY_POLICY = "default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; " \
+                            "img-src 'self' data: https:; base-uri 'none'; frame-ancestors 'none'"
+
   # A typed array: handing Azu an array of a union of handler classes as Array(HTTP::Handler) corrupts it
   # in optimized builds.
   def self.handlers : Array(HTTP::Handler)
@@ -26,9 +31,36 @@ module Authority
       # Logger outside Rescuer: it logs the status the Rescuer set.
       Azu::Handler::Logger.new,
       Azu::Handler::Rescuer.new,
-      Azu::Handler::SecurityHeaders.new,
+      Azu::Handler::SecurityHeaders.new(content_security_policy: CONTENT_SECURITY_POLICY),
       Azu::Handler::Static.new(except: ["/templates"]),
+      BrowserSession.new,
+      # Again inside the session, so that an error page still finds the browser's cookie and does not replace it
+      Azu::Handler::Rescuer.new,
+      Refusals.new,
+      OAuthHandler.new,
+      csrf,
     ] of HTTP::Handler
+  end
+
+  # The token of a form is kept in the browser's session, so it ends with it.
+  def self.csrf : Azu::Handler::CSRF
+    Azu.session_adapter ||= Azu::SessionAdapter.new(
+      flash: ->(context : HTTP::Server::Context) { context.flash.to_h },
+      csrf_token: ->(context : HTTP::Server::Context) { context.session.csrf },
+      store_csrf_token: ->(context : HTTP::Server::Context, token : String) { context.session.csrf = token; nil },
+    )
+    Azu::Handler::CSRF.default(defer_secret: true).tap do |handler|
+      handler.strategy = Azu::Handler::CSRF::Strategy::SynchronizerToken
+      handler.token_store = Azu::Handler::CSRF::SessionTokenStore.new
+    end
+  end
+
+  # Runs the worker until it is told to stop.
+  def self.work : Nil
+    # As the server does: production must not start a worker whose mail goes nowhere
+    Azu::CONFIG.mail.check_boot!(Azu::CONFIG.strict_environment?)
+    Housekeeping.start
+    JoobQ.forge
   end
 
   # The dashboard and the monitor that fills it, in development only (decided when the app boots).
@@ -44,7 +76,11 @@ module Authority
 end
 
 require "./models/**"
-require "./requests/**"
+require "authly"
 require "./services/**"
+require "./requests/**"
+require "./oauth/**"
+require "./middleware/**"
+require "./mailers/**"
 require "./pages/**"
 require "./endpoints/**"

@@ -13,9 +13,16 @@ require "./support/**"
 # The lowest cost bcrypt takes: the specs check the rules, not the hash.
 CQL::ActiveRecord::SecurePassword.cost = 4
 
-Spec.before_suite { Authority.migrate! }
+Spec.before_suite do
+  Authority.migrate!
+  Authority::SigningKeys.ring # made once: it takes a moment
+  Authority::OAuth::Configuration.apply
+end
 
 Spec.before_each do
-  AuthorityDB.exec("TRUNCATE users, user_sessions, audit_events, settings CASCADE")
+  # Everything but the signing keys. The other tables hang off these
+  AuthorityDB.exec("TRUNCATE users, clients, audit_events, settings, scopes, identity_providers, token_revocations CASCADE")
   Authority::Settings.forget
+  Azu::Mail.clear_deliveries
+  Authority.redis.run("flush") { |redis| redis.flushdb } # database 9, see .env.test
 end

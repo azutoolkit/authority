@@ -1,0 +1,15 @@
+{% extends "authority/layout.jinja" %}
+{% block title %}Allow {{ application | e }}{% endblock %}
+{% block content %}
+{% if logo %}<img class="logo" src="{{ logo | e }}" alt="" referrerpolicy="no-referrer">{% endif %}
+<div><h1>Allow {{ application | e }}?</h1><p class="lead">You are signed in as {{ email | e }}.</p></div>
+{% if description %}<p>{{ description | e }}</p>{% endif %}
+<p>It will be able to:</p>
+<ul class="scopes">{% for scope in scopes %}<li>{{ scope | e }}</li>{% endfor %}</ul>
+<form class="choices" action="/oauth/authorize" method="post">
+  <input type="hidden" name="consent_token" value="{{ token | e }}">
+  <button type="submit" name="decision" value="deny">Refuse</button>
+  <button class="primary" type="submit" name="decision" value="approve">Allow</button>
+</form>
+<p class="foot">{% if host %}You go on to {{ host | e }}.{% else %}You go back to the application.{% endif %}{% if homepage %} <a href="{{ homepage | e }}" rel="noreferrer">About it</a>{% endif %}</p>
+{% endblock %}

@@ -30,4 +30,12 @@ module Authority
   # A sign-in that did not succeed. The message never says which part was wrong.
   class SignInRefused < Refusal
   end
+
+  class TooManyAttempts < Refusal
+    getter retry_after : Time::Span
+
+    def initialize(@retry_after : Time::Span)
+      super("Too many attempts. Try again in #{{@retry_after.total_minutes.ceil.to_i, 1}.max} minutes")
+    end
+  end
 end

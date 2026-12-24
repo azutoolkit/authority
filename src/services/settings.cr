@@ -37,6 +37,16 @@ module Authority
         "A person signs in again after this long, whatever they do.", 1..720),
       Definition.new("session_idle_minutes", :number, "120", "Sessions", "Idle time in minutes",
         "A session unused for this long ends.", 5..43200),
+      Definition.new("sign_up", :flag, "false", "Accounts", "People may sign up",
+        "Shows a sign-up page. Off, only administrators make accounts."),
+      Definition.new("social_sign_up", :flag, "false", "Accounts", "Sign up with another provider",
+        "Makes an account on the first sign-in with Google, GitHub and the like. Off, people connect one to an account they have."),
+      Definition.new("access_token_minutes", :number, "15", "Tokens", "Access token lifetime in minutes",
+        "An application that checks tokens by itself accepts one until it expires, even when it was revoked here.", 1..1440),
+      Definition.new("refresh_token_days", :number, "30", "Tokens", "Longest time without signing in, in days",
+        "An application that stays signed in sends the person back here after this long.", 1..365),
+      Definition.new("refresh_token_idle_days", :number, "14", "Tokens", "Idle time of an application in days",
+        "An application that does not renew its access for this long sends the person back here.", 1..365),
     ]
 
     # How long another process may keep serving a value that was changed.
@@ -64,6 +74,27 @@ module Authority
 
     def self.session_idle_time : Time::Span
       number("session_idle_minutes").minutes
+    end
+
+    def self.sign_up? : Bool
+      value("sign_up") == "true"
+    end
+
+    def self.social_sign_up? : Bool
+      value("social_sign_up") == "true"
+    end
+
+    def self.access_lifetime : Time::Span
+      number("access_token_minutes").minutes
+    end
+
+    # The longest an application may renew its access without the person.
+    def self.refresh_lifetime : Time::Span
+      number("refresh_token_days").days
+    end
+
+    def self.refresh_idle_time : Time::Span
+      {number("refresh_token_idle_days").days, refresh_lifetime}.min
     end
 
     def self.definition(name : String) : Definition

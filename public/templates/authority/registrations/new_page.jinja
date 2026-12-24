@@ -1,0 +1,15 @@
+{% extends "authority/layout.jinja" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div><h1>Sign up</h1></div>
+<form class="stack" action="/sign-up" method="post">
+  {{ csrf_tag | safe }}
+  <input type="hidden" name="return_to" value="{{ return_to | e }}">
+  <label>Name <input name="name" value="{{ name | e }}" autocomplete="name" required maxlength="100" autofocus></label>
+  <label>Email <input type="email" name="email" value="{{ email | e }}" autocomplete="username" required maxlength="254"></label>
+  <label>Password <input type="password" name="password" autocomplete="new-password" required minlength="{{ password_min_length }}">
+    <span class="hint">At least {{ password_min_length }} characters.</span></label>
+  <button class="primary" type="submit">Sign up</button>
+</form>
+<p class="foot">Have an account? <a href="{{ sign_in_path | e }}">Sign in</a></p>
+{% endblock %}

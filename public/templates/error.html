@@ -1,0 +1,8 @@
+{% extends "authority/layout.jinja" %}
+{% block title %}{{ title | e }}{% endblock %}
+{% block content %}
+<div><h1>{% if status >= 500 %}Something went wrong here{% else %}{{ title | e }}{% endif %}</h1>
+<p class="lead">{% if status >= 500 %}It is not your fault. Try again in a moment.{% elif detail != title %}{{ detail | e }}{% endif %}</p></div>
+{% if status >= 500 %}<p class="foot">Quote <code>{{ error_id | e }}</code> if you ask for help.</p>{% endif %}
+<p class="foot"><a href="/">Go to the start</a></p>
+{% endblock %}
