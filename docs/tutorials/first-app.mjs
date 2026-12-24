@@ -23,12 +23,14 @@ function signIn(res) {
 }
 
 async function comeBack(req, res, query) {
+  // Names come from people: a browser must not read them as HTML
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8').setHeader('X-Content-Type-Options', 'nosniff')
   const state = query.get('state')
   const verifier = started.get(state)
   // Without this anybody could make your browser finish a sign-in that they started
   if (!verifier || !(req.headers.cookie ?? '').split('; ').includes(`state=${state}`)) return res.writeHead(400).end('Start again')
   started.delete(state)
-  if (query.has('error')) return res.end(`You did not sign in: ${query.get('error')}`)
+  if (query.has('error')) return res.end(query.get('error') === 'access_denied' ? 'You did not allow it' : 'It did not work. Start again')
 
   const answer = await fetch(server.token_endpoint, {
     method: 'POST',
