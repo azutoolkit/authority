@@ -265,4 +265,26 @@ describe "Signing in" do
       end
     end
   end
+
+  it "signs people in over https, with a cookie bound to this host" do
+    config = Session.config
+    key, secure = config.session_key, config.cookie_secure
+    config.session_key, config.cookie_secure = "__Host-authority", true
+    begin
+      user = Factory.user
+      browser = Browser.new
+      cookies = browser.get("/sign-in").headers.get("Set-Cookie")
+      cookies.should_not be_empty
+      cookies.each do |cookie|
+        cookie.should start_with("__Host-authority")
+        cookie.downcase.should contain("; secure")
+        cookie.downcase.should_not contain("domain=")
+      end
+
+      browser.sign_in(user)
+      browser.api("GET", "/me").status_code.should eq(200)
+    ensure
+      config.session_key, config.cookie_secure = key, secure
+    end
+  end
 end
