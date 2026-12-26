@@ -9,14 +9,8 @@ services:
     runtime: docker
     plan: free
     region: oregon
-    # Free plans have no background workers and no shell, so one container migrates, makes the first account (refused, and
-    # harmless, once it exists) and runs the worker beside the server. The address is the one Render gave the service,
-    # unless AUTHORITY_URL is set.
-    dockerCommand: >-
-      sh -c 'export AUTHORITY_URL=${AUTHORITY_URL:-$RENDER_EXTERNAL_URL};
-      ./authority db:migrate || exit 1;
-      ./authority accounts:create admin@example.com Administrator;
-      ./authority worker & exec ./authority'
+    # Migrates, makes the first account, and runs the worker beside the server
+    dockerCommand: sh ./render.sh
     healthCheckPath: /ready
     envVars:
       - key: DATABASE_URL

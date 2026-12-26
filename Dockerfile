@@ -31,6 +31,8 @@ WORKDIR /app
 COPY --from=build /app/bin/authority ./authority
 COPY --from=build /app/public ./public
 COPY --from=console /console/.output/public ./public/ui
+# Only render.yaml runs it
+COPY config/render.sh ./render.sh
 USER app
 
 # DATABASE_URL, REDIS_URL, AUTHORITY_URL, MAIL_URL, SESSION_SECRET and AUTHORITY_SECRETS_KEY are required:
