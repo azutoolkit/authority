@@ -36,6 +36,16 @@ module Authority
     end
   end
 
+  # The library names the host in its cookies, which would hand them to every subdomain too, and which Crystal refuses for
+  # a `__Host-` name. Without it only this host gets them.
+  class BrowserCookies < Session::CookieStore(Browser)
+    def build_cookie(name : String, value : String, host : String = "") : HTTP::Cookie
+      Session.config.validate_cookie_options!
+      HTTP::Cookie.new(name, value, path: "/", expires: timeout.from_now, secure: Session.config.cookie_secure,
+        http_only: true, samesite: Session.config.cookie_same_site, creation_time: Time.local)
+    end
+  end
+
   # Loads the browser's cookie and writes it back when it changed. Paths that applications call are left alone: they
   # never read a cookie.
   class BrowserSession < Session::SessionHandler(Browser)
@@ -63,16 +73,13 @@ module Authority
       browser = @session.current_session
       return if browser.to_json == context.loaded_session && browser.flash.now.empty?
       super
-      # The library names the host, which would hand the cookie to every subdomain too. Without it only this host gets it
-      context.response.cookies.each do |cookie|
-        cookie.domain = nil if cookie.name.starts_with?(Session.config.session_key)
-      end
     end
   end
 end
 
-Session::Web.use_store(Session::CookieStore(Authority::Browser))
-Session.config.store = Session::CookieStore(Authority::Browser).new
+Session.use_store(Authority::BrowserCookies)
+Session::Web.accessors(Authority::Browser)
+Session.config.store = Authority::BrowserCookies.new
 # Made once here because Crystal 1.22 crashes on a program that loads the site and never makes this handler, as
 # `azu verify` does to list the contracts
 Authority::BrowserSession.new
