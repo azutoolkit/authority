@@ -24,9 +24,9 @@ services:
           property: connectionString
       - key: DATABASE_POOL_SIZE
         value: "10"
-      # Render's proxies reach the container from private addresses
+      # Render's proxies reach the server from the container itself and from private addresses
       - key: TRUSTED_PROXIES
-        value: 10.0.0.0/8
+        value: 127.0.0.1,10.0.0.0/8
       - key: SESSION_SECRET
         generateValue: true
       - key: AUTHORITY_SECRETS_KEY
