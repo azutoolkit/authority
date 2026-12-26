@@ -1,0 +1,63 @@
+# Authority on Render, for trying it out, on free plans only. Not for production: a free database is deleted after 30 days,
+# a free Key Value keeps nothing when it restarts, and the server sleeps when nobody uses it.
+# docs/how-to/run-in-production.md says what production needs.
+#
+# No secret is written here: each is generated in the Render account of whoever applies this file.
+services:
+  - type: web
+    name: authority
+    runtime: docker
+    plan: free
+    region: oregon
+    # Free plans have no background workers and no shell, so one container migrates, makes the first account (refused, and
+    # harmless, once it exists) and runs the worker beside the server. The address is the one Render gave the service,
+    # unless AUTHORITY_URL is set.
+    dockerCommand: >-
+      sh -c 'export AUTHORITY_URL=${AUTHORITY_URL:-$RENDER_EXTERNAL_URL};
+      ./authority db:migrate || exit 1;
+      ./authority accounts:create admin@example.com Administrator;
+      ./authority worker & exec ./authority'
+    healthCheckPath: /ready
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: authority-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: authority-redis
+          property: connectionString
+      - key: DATABASE_POOL_SIZE
+        value: "10"
+      # Render's proxies reach the container from private addresses
+      - key: TRUSTED_PROXIES
+        value: 10.0.0.0/8
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: AUTHORITY_SECRETS_KEY
+        generateValue: true
+      # The password of admin@example.com: read it in the dashboard, under Environment
+      - key: AUTHORITY_ACCOUNT_PASSWORD
+        generateValue: true
+      # Production does not start without a mail server. Nothing listens here, so no mail arrives until this is replaced.
+      # Free services cannot reach ports 25, 465 and 587: use a provider that offers another, such as 2525.
+      - key: MAIL_URL
+        value: smtp://localhost:1025?tls=none
+
+  # Queued mail and jobs must never be evicted
+  - type: keyvalue
+    name: authority-redis
+    plan: free
+    region: oregon
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+databases:
+  - name: authority-db
+    plan: free
+    region: oregon
+    postgresMajorVersion: "16"
+    databaseName: authority
+    user: authority
+    ipAllowList: []
