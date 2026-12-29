@@ -1,7 +1,8 @@
+require "./record"
+
 module Authority
   class Setting
-    include CQL::ActiveRecord::Model(String)
-    db_context AuthorityDB, :settings
+    include Record
 
     property name : String
     property value : String

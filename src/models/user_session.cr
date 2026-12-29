@@ -1,7 +1,8 @@
+require "./record"
+
 module Authority
   class UserSession
-    include CQL::ActiveRecord::Model(String)
-    db_context AuthorityDB, :user_sessions
+    include Record
 
     property user_id : String
     @[JSON::Field(ignore: true)]

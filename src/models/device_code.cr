@@ -1,8 +1,9 @@
+require "./record"
+
 module Authority
   # A device (a TV, a command line) that waits for a person to allow it on another screen.
   class DeviceCode
-    include CQL::ActiveRecord::Model(String)
-    db_context AuthorityDB, :device_codes
+    include Record
 
     property client_id : String
     property user_id : String?

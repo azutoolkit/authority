@@ -1,8 +1,9 @@
+require "./record"
+
 module Authority
   # A link sent by mail: to confirm an address or to set a new password.
   class AccountToken
-    include CQL::ActiveRecord::Model(String)
-    db_context AuthorityDB, :account_tokens
+    include Record
 
     property user_id : String
     property purpose : String

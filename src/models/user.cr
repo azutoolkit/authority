@@ -1,7 +1,8 @@
+require "./record"
+
 module Authority
   class User
-    include CQL::ActiveRecord::Model(String)
-    db_context AuthorityDB, :users
+    include Record
 
     EMAIL = /\A[^@\s<>"]+@[^@\s<>".]+(\.[^@\s<>".]+)+\z/
 

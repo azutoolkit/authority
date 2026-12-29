@@ -1,8 +1,9 @@
+require "./record"
+
 module Authority
   # A provider people may sign in with ("google", "github"), as registered there.
   class IdentityProvider
-    include CQL::ActiveRecord::Model(String)
-    db_context AuthorityDB, :identity_providers
+    include Record
 
     property name : String
     property provider_client_id : String

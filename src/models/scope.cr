@@ -1,8 +1,9 @@
+require "./record"
+
 module Authority
   # A scope an administrator added; the standard ones are in `Scopes::STANDARD`.
   class Scope
-    include CQL::ActiveRecord::Model(String)
-    db_context AuthorityDB, :scopes
+    include Record
 
     property name : String
     # What a person reads when an application asks for it
