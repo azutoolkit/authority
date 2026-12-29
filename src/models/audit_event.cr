@@ -1,7 +1,6 @@
 module Authority
   class AuditEvent
-    include CQL::ActiveRecord::Model(String)
-    db_context AuthorityDB, :audit_events
+    include Record
 
     property action : String
     property outcome : String

@@ -1,8 +1,7 @@
 module Authority
   # A code that stands in for the authenticator app, once.
   class RecoveryCode
-    include CQL::ActiveRecord::Model(String)
-    db_context AuthorityDB, :recovery_codes
+    include Record
 
     property user_id : String
     @[JSON::Field(ignore: true)]

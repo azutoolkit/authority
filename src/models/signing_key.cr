@@ -1,8 +1,7 @@
 module Authority
   # A key pair that signs tokens; its `id` is the `kid` they carry.
   class SigningKey
-    include CQL::ActiveRecord::Model(String)
-    db_context AuthorityDB, :signing_keys
+    include Record
 
     property public_pem : String
     @[JSON::Field(ignore: true)]

@@ -1,8 +1,7 @@
 module Authority
   # An account at another provider that signs in to this one. The provider's own id decides, never its email.
   class Identity
-    include CQL::ActiveRecord::Model(String)
-    db_context AuthorityDB, :identities
+    include Record
 
     property user_id : String
     property provider : String

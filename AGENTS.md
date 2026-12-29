@@ -79,7 +79,7 @@ Read it there instead of answering from memory: these libraries change between r
 | `src/oauth/` | How Authly is configured, and its stores on PostgreSQL and Redis |
 | `src/middleware/` | The browser's session, `OAuthHandler` (in front of `Authly::Handler`), refusals as responses |
 | `src/mailers/` | Mail. It is queued, and sent by the worker: `authority worker` (also in development) |
-| `src/models/` | CQL models (`CQL::ActiveRecord::Model`) |
+| `src/models/` | CQL models. Each includes `Record` (`src/models/record.cr`), which names the key type and the schema |
 | `src/db/schema.cr`, `src/db/migrations/` | Table declarations and timestamped migrations |
 | `docs/` | The documentation, listed in `docs/SUMMARY.md`. A change of behaviour changes its page too |
 | `config/jobs.yml` | The queues, for `azu dev` and `azu jobs:status` |
@@ -127,6 +127,9 @@ This is a server that other applications trust to say who someone is. On top of 
 - Redirect with `Redirects.send` in a handler (`HTTP::Server::Response#redirect` encodes the address a second time) and with
   `ReturnPath` for an address that came from the browser.
 - The pages work without JavaScript, and the content security policy allows none. Form writes carry `_csrf`.
+- A model says `include Record` and no `db_context`: its table is the plural of its name. The generators write
+  `include CQL::ActiveRecord::Model(...)` and `db_context`: replace both lines. `azu context` does not list models that
+  include `Record`; look in `src/models/`.
 - Names used for sorting and paging are ULID keys (`Model(String)`); foreign keys are `String` too.
 - The specs need PostgreSQL and Redis, and empty the database named by `.env.test`.
 - A bug fix comes with a spec that fails without it.

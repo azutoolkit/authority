@@ -1,8 +1,7 @@
 module Authority
   # A token a person made for an agent that acts for them. Only its digest is kept.
   class AgentToken
-    include CQL::ActiveRecord::Model(String)
-    db_context AuthorityDB, :agent_tokens
+    include Record
 
     property user_id : String
     property name : String

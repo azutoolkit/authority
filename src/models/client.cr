@@ -2,8 +2,7 @@ module Authority
   # An application that sends people here to sign in. Its `id` is the OAuth client id. A public client (a browser or
   # native app) has no secret, because everybody who has the app would have it.
   class Client
-    include CQL::ActiveRecord::Model(String)
-    db_context AuthorityDB, :clients
+    include Record
 
     property name : String
     property description : String?

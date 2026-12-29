@@ -6,5 +6,6 @@ Azu::CQL.configure do |config|
   config.pool.size = Azu::Env.int("DATABASE_POOL_SIZE", 20)
 end
 
-# Initializers load before src/db/schema.cr, so the dashboard resolves the schema lazily.
+# For the development dashboard only: initializers load before src/db/schema.cr, so it gets the schema when it first needs
+# it. The models get theirs from `Authority::Record` (src/models/record.cr).
 Azu::CQL.attach { AuthorityDB }

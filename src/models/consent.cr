@@ -1,8 +1,7 @@
 module Authority
   # What a person allowed an application. Tokens issued before `granted_at` or after `revoked_at` are not honoured.
   class Consent
-    include CQL::ActiveRecord::Model(String)
-    db_context AuthorityDB, :consents
+    include Record
 
     property user_id : String
     property client_id : String
