@@ -1,3 +1,5 @@
+require "./record"
+
 module Authority
   # A key pair that signs tokens; its `id` is the `kid` they carry.
   class SigningKey

@@ -1,3 +1,5 @@
+require "./record"
+
 module Authority
   # The authenticator app of an account. It counts once `confirmed_at` is set.
   class Authenticator

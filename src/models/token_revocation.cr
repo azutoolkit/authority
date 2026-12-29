@@ -1,3 +1,5 @@
+require "./record"
+
 module Authority
   # A token, code or token family that is spent or revoked. Kept until the token would have expired anyway.
   class TokenRevocation

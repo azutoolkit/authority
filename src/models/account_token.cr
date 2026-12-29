@@ -1,3 +1,5 @@
+require "./record"
+
 module Authority
   # A link sent by mail: to confirm an address or to set a new password.
   class AccountToken

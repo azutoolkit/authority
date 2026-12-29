@@ -1,3 +1,5 @@
+require "./record"
+
 module Authority
   # A code that stands in for the authenticator app, once.
   class RecoveryCode

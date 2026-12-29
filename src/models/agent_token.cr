@@ -1,3 +1,5 @@
+require "./record"
+
 module Authority
   # A token a person made for an agent that acts for them. Only its digest is kept.
   class AgentToken

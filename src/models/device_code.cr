@@ -1,3 +1,5 @@
+require "./record"
+
 module Authority
   # A device (a TV, a command line) that waits for a person to allow it on another screen.
   class DeviceCode

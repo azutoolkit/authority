@@ -1,3 +1,5 @@
+require "./record"
+
 module Authority
   # What a person allowed an application. Tokens issued before `granted_at` or after `revoked_at` are not honoured.
   class Consent

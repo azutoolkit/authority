@@ -1,3 +1,5 @@
+require "./record"
+
 module Authority
   # A scope an administrator added; the standard ones are in `Scopes::STANDARD`.
   class Scope

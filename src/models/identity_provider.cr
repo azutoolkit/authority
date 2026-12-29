@@ -1,3 +1,5 @@
+require "./record"
+
 module Authority
   # A provider people may sign in with ("google", "github"), as registered there.
   class IdentityProvider

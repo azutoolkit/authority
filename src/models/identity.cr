@@ -1,3 +1,5 @@
+require "./record"
+
 module Authority
   # An account at another provider that signs in to this one. The provider's own id decides, never its email.
   class Identity

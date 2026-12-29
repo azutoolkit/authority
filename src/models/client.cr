@@ -1,3 +1,5 @@
+require "./record"
+
 module Authority
   # An application that sends people here to sign in. Its `id` is the OAuth client id. A public client (a browser or
   # native app) has no secret, because everybody who has the app would have it.

@@ -96,7 +96,6 @@ module Authority
   end
 end
 
-require "./models/record" # first: the models include it
 require "./models/**"
 require "authly"
 require "./services/**"

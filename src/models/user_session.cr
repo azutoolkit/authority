@@ -1,3 +1,5 @@
+require "./record"
+
 module Authority
   class UserSession
     include Record
