@@ -24,6 +24,8 @@ export const AUDIT_ACTIONS = [
   { value: 'consent.', label: 'Permissions' },
   { value: 'agent_request.', label: 'Decisions about agents' },
   { value: 'agent_token.', label: 'Tokens of agents' },
+  { value: 'dashboard_access.', label: 'Access to production' },
+  { value: 'dashboard_target.', label: 'Deployments' },
   { value: 'scope.', label: 'Scopes' },
   { value: 'setting.', label: 'Settings' },
   { value: 'identity_provider.', label: 'Sign-in providers' },

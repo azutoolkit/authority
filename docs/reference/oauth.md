@@ -88,9 +88,10 @@ Errors are JSON with the reason in `error`:
 | `offline_access` | Keep access while you are not using it | Nothing more: whether an application gets refresh tokens is part of its registration |
 | `authority:read` | Read accounts, applications and the audit log of this server for you, as far as you may | [Tools](agent-tools.md) that read |
 | `authority:write` | Ask for changes to accounts and applications of this server for you; a person decides each one | All tools |
+| `dashboard:observe` | Look at the dashboard of a deployed application, once somebody approved it | The dashboard of one deployment, once [somebody else approved](../how-to/production-access.md) |
 
 Add your own under **Scopes** in the console: up to 100 letters, digits and `: . _ / -`, with a sentence people read when an application asks for it.
 
 ## Not supported
 
-The implicit and password grants, `response_mode` other than `query`, `max_age`, `resource`, encrypted tokens, and registration of applications by themselves.
+The implicit and password grants, `response_mode` other than `query`, `max_age`, `resource` other than for `dashboard:observe`, encrypted tokens, and registration of applications by themselves.

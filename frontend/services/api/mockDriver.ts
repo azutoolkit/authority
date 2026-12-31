@@ -1,6 +1,6 @@
 import type { AuthorityApi } from './contract'
 import { filled } from './http'
-import { ApiError, type AgentRequest, type AgentToken, type AuditEvent, type Client, type Consent, type GrantType, type Identity, type Me, type Page, type Paging, type Provider, type Role, type Scope, type Session, type Setting, type SigningKey, type User } from '~/types/api'
+import { ApiError, type AgentRequest, type AgentToken, type AuditEvent, type Client, type Consent, type DashboardRequest, type DashboardTarget, type GrantType, type Identity, type Me, type Page, type Paging, type Provider, type Role, type Scope, type Session, type Setting, type SigningKey, type User } from '~/types/api'
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -137,6 +137,21 @@ export function createMockDriver({ role = 'super_admin', delay = 120, now = Date
     request('users_invite', { email: 'noor@example.com', name: 'Noor Haddad' }, 21 * MINUTE),
     request('applications_disable', { id: clients[3]!.id }, 2 * DAY, { status: 'done', decided_by: reference(users[1]!), decided_at: ago(2 * DAY - HOUR) }),
     request('users_end_sessions', { id: users[4]!.id }, 5 * DAY, { status: 'declined', decided_by: reference(self), decided_at: ago(5 * DAY - HOUR), note: 'Ask them first' }),
+  ]
+  let targets: DashboardTarget[] = [['ledger-production', [[1, true, true], [4, true, false], [0, false, true]]], ['ledger-staging', [[4, true, true], [0, true, true]]]].map(([name, members]) => ({
+    id: newId(), name: name as string, resource: `https://${name}.example.com`, max_minutes: 240, enabled: true,
+    members: (members as [number, boolean, boolean][]).map(([who, may_ask, may_approve]) => ({ user: reference(users[who]!), may_ask, may_approve })),
+  }))
+  const look = (who: number, reason: string, asked: number, extra: Partial<DashboardRequest> = {}): DashboardRequest => ({
+    id: newId(), target: reference(targets[0]!), user: reference(users[who]!), reason, ticket: null, minutes: 60, asked_at: ago(asked), expires_at: ago(asked - 4 * HOUR), status: 'waiting',
+    decided_by: null, decided_at: null, note: null, ends_at: null, can_decide: false, can_revoke: false, ...extra,
+  })
+  // Someone without a role has nothing to do with them here
+  const looks: DashboardRequest[] = role === 'user' ? [] : [
+    look(4, 'Checkout answers 500 for some orders', 6 * MINUTE, { ticket: 'OPS-218', can_decide: true, can_revoke: true }),
+    look(1, 'Slow query after the release', 25 * MINUTE, { status: 'active', decided_by: reference(self), decided_at: ago(20 * MINUTE), ends_at: ago(-40 * MINUTE), can_revoke: true }),
+    look(4, 'Curious about the numbers', 3 * DAY, { status: 'refused', decided_by: reference(self), decided_at: ago(3 * DAY - HOUR), note: 'Use staging for that' }),
+    look(1, 'Jobs pile up in the mail queue', 6 * DAY, { status: 'ended', decided_by: reference(self), decided_at: ago(6 * DAY - HOUR), ends_at: ago(6 * DAY - 2 * HOUR) }),
   ]
   record('user.unlock', user(users[3]!), null, 'ok', self, 90 * MINUTE)
   Object.assign(events[0]!, { agent_id: tokens[0]!.id, agent_name: tokens[0]!.name })
@@ -341,6 +356,39 @@ export function createMockDriver({ role = 'super_admin', delay = 120, now = Date
         const found = find(requests, id)
         if (found.status !== 'waiting') throw new ApiError('conflict', 'This request does not wait for a decision any more', 409)
         change(found, { status: allow ? 'done' : 'declined', decided_by: reference(self), decided_at: new Date().toISOString(), note: note || null })
+      }),
+    },
+    dashboards: {
+      requests: () => answer(() => looks),
+      approve: (id, password, note) => answer(() => {
+        prove(password)
+        const found = find(looks, id)
+        if (!found.can_decide) throw new ApiError('conflict', 'It was decided already, or waited too long', 409)
+        change(found, { status: 'active', can_decide: false, decided_by: reference(self), decided_at: new Date().toISOString(), ends_at: new Date(Date.now() + found.minutes * MINUTE).toISOString(), note: note || null })
+      }),
+      refuse: (id, note) => answer(() => {
+        const found = find(looks, id)
+        if (!found.can_decide) throw new ApiError('conflict', 'It was decided already, or waited too long', 409)
+        change(found, { status: 'refused', can_decide: false, can_revoke: false, decided_by: reference(self), decided_at: new Date().toISOString(), note: note || null })
+      }),
+      revoke: (id) => answer(() => void change(find(looks, id), { status: 'revoked', can_decide: false, can_revoke: false })),
+      targets: () => answer(() => targets),
+      createTarget: (input) => answer(() => {
+        administer('super_admin')
+        if (targets.some((t) => t.name === input.name)) throw new ApiError('conflict', 'There is a target with this name or address already', 409)
+        const target: DashboardTarget = { ...input, id: newId(), members: [] }
+        targets = [...targets, target]
+        return target
+      }),
+      updateTarget: (id, input) => answer(() => (administer('super_admin'), change(find(targets, id), input))),
+      removeTarget: (id) => answer(() => (administer('super_admin'), find(targets, id), void (targets = targets.filter((t) => t.id !== id)))),
+      setMember: (id, { email, may_ask, may_approve }) => answer(() => {
+        administer('super_admin')
+        const target = find(targets, id)
+        const person = users.find((u) => u.email === email.trim().toLowerCase())
+        if (!person) throw invalid('email', 'is no account here')
+        const others = target.members.filter((m) => m.user.id !== person.id)
+        return change(target, { members: may_ask || may_approve ? [...others, { user: reference(person), may_ask, may_approve }] : others })
       }),
     },
     audit: {

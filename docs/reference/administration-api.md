@@ -131,6 +131,22 @@ The role is the lowest that may call the route. Nobody manages an account above 
 | `POST /agent-requests/:id/allow` | Allow a change an agent asked for | admin |
 | `POST /agent-requests/:id/decline` | Decline a change an agent asked for | admin |
 
+### Looks at production
+
+What a person may do here is up to the deployment, not to their role. [How it works](../how-to/production-access.md).
+
+| Route | Does | Role |
+| --- | --- | --- |
+| `GET /dashboard-requests` | List who asked to look at the dashboard of a deployment: your own, those you approve, all of them for viewers | user |
+| `POST /dashboard-requests/:id/approve` | Let someone look at a dashboard | user |
+| `POST /dashboard-requests/:id/refuse` | Refuse to let someone look at a dashboard | user |
+| `POST /dashboard-requests/:id/revoke` | End someone's look at a dashboard | user |
+| `GET /dashboard-targets` | List the deployments whose dashboard may be looked at | viewer |
+| `POST /dashboard-targets` | Add a deployment | super_admin |
+| `PUT /dashboard-targets/:id` | Change a deployment | super_admin |
+| `DELETE /dashboard-targets/:id` | Delete a deployment | super_admin |
+| `PUT /dashboard-targets/:id/members` | Say who may ask and who approves | super_admin |
+
 ### Settings, providers and keys
 
 | Route | Does | Role |

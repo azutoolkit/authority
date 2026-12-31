@@ -59,7 +59,7 @@ cd frontend && NUXT_PUBLIC_MOCK_MODE=true pnpm dev
 | `pnpm typecheck && pnpm test` in `frontend/` | The console's types and unit tests |
 | `pnpm test:e2e` in `frontend/` | Every page in a browser, both themes, on a phone, with axe |
 
-One code or refresh token used many times at once is tried in simulated universes, where the scheduler, clock and network come from a seed:
+One code or refresh token used many times at once, and one request answered by many people, are tried in simulated universes, where the scheduler, clock and network come from a seed:
 
 ```bash
 crystal build spec/sim/single_use.cr -Dazu_sim -o single_use_sim && ./single_use_sim --seeds 50

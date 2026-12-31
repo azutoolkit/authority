@@ -20,6 +20,7 @@ module Authority
     # False when somebody decided already or the code expired in the meantime.
     def decide(device : DeviceCode, allow : Bool) : Bool
       client = client(device) || return false
+      raise Forbidden.new("Somebody else has to approve this: say why you ask") if allow && DashboardAccess.device?(device)
       DeviceCode.transaction do
         won = answer(device, allow ? :approved_at : :denied_at)
         # In the same step, so that the device never holds a token without it

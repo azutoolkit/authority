@@ -1,6 +1,6 @@
 import type { AuthorityApi } from './contract'
 import { filled, type Http } from './http'
-import type { AgentRequest, Consent, Identity, Provider, Scope, Session, Setting, SigningKey, GrantType } from '~/types/api'
+import type { AgentRequest, Consent, DashboardRequest, DashboardTarget, Identity, Provider, Scope, Session, Setting, SigningKey, GrantType } from '~/types/api'
 
 const id = encodeURIComponent
 
@@ -79,6 +79,17 @@ export function createLiveDriver(http: Http, base = '/api/v1'): AuthorityApi {
       revokeToken: (token, own) => remove(`${own ? '/me' : ''}/agent-tokens/${id(token)}`),
       requests: () => items<AgentRequest>('/agent-requests'),
       decide: (request, allow, note) => post(`/agent-requests/${id(request)}/${allow ? 'allow' : 'decline'}`, { note }),
+    },
+    dashboards: {
+      requests: () => items<DashboardRequest>('/dashboard-requests'),
+      approve: (request, password, note) => post(`/dashboard-requests/${id(request)}/approve`, { password, note }),
+      refuse: (request, note) => post(`/dashboard-requests/${id(request)}/refuse`, { note }),
+      revoke: (request) => post(`/dashboard-requests/${id(request)}/revoke`),
+      targets: () => items<DashboardTarget>('/dashboard-targets'),
+      createTarget: (input) => post('/dashboard-targets', input),
+      updateTarget: (target, input) => put(`/dashboard-targets/${id(target)}`, input),
+      removeTarget: (target) => remove(`/dashboard-targets/${id(target)}`),
+      setMember: (target, member) => put(`/dashboard-targets/${id(target)}/members`, member),
     },
     audit: {
       list: (filter) => get('/audit-events', filter),

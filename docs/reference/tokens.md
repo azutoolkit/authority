@@ -31,6 +31,8 @@ All are JWTs signed with `RS256`. The header names the key (`kid`) in `/.well-kn
 | `act` | `{"sub": …}` with the application that acts for the person, after a [token exchange](../how-to/act-for-people.md) |
 | `cnf` | `{"jkt": …}` with the key it is bound to, when it was asked for with DPoP |
 
+A token for a [look at production](../how-to/production-access.md) has the deployment's address as `aud`, always a `cnf`, and ends with the approval. There is no refresh token beside it.
+
 ## ID token
 
 `iss`, `sub`, `aud` (the client id), `iat`, `exp`, and `nonce` when one was sent. It says who signed in and nothing more: read the name and address at `/oauth/userinfo`.
@@ -61,7 +63,8 @@ Authority's own endpoints refuse a token at once when
 - it was revoked,
 - the person was disabled or got a new password,
 - the person or an administrator took the permission back,
-- the application was disabled.
+- the application was disabled,
+- the look at production it is for was ended.
 
 An API that checks tokens by itself does not see this and accepts an access token until it expires. That is why they are short.
 

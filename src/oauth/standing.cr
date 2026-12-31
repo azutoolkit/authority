@@ -11,12 +11,19 @@ module Authority::OAuth
       client_id = claims["cid"]?.try(&.as_s?) || return false
       subject, issued_at = claims["sub"]?.try(&.as_s?), claims["iat"]?.try(&.as_i64?).try { |seconds| Time.unix(seconds) }
       return false unless subject && issued_at
+      return false if DashboardAccess.asked?(WordList.parse(claims["scope"]?.try(&.as_s?).to_s)) &&
+                      !DashboardAccess.stands?(subject, audience(claims["aud"]?), issued_at)
       if claims[GRANT_CLAIM]?.try(&.as_s?) == "client_credentials"
         return Client.enabled(client_id).try(&.honours?(issued_at)) || false
       end
       Consents.stands?(subject, client_id, issued_at)
     rescue JWT::Error
       true
+    end
+
+    private def self.audience(claim : JSON::Any?) : Array(String)
+      return [] of String unless claim
+      claim.as_a?.try(&.compact_map(&.as_s?)) || [claim.as_s?].compact
     end
   end
 end

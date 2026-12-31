@@ -11,6 +11,7 @@ module Authority
       Sessions.prune
       AgentTokens.prune
       AgentRequests.prune
+      DashboardAccess.prune
       SigningKeys.prune
     end
 

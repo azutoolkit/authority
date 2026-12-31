@@ -35,6 +35,18 @@
     "content-type": "application/json",
     "status": 404
   },
+  "admin DELETE /dashboard-targets/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
   "admin DELETE /identity-providers/:name": {
     "body": {
       "error": {
@@ -221,6 +233,22 @@
     "body": {
       "items": "array",
       "next_cursor": "null"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /dashboard-requests": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "admin GET /dashboard-targets": {
+    "body": {
+      "items": "array"
     },
     "cache-control": "no-store",
     "content-type": "application/json",
@@ -504,6 +532,54 @@
     "content-type": "application/json",
     "status": 404
   },
+  "admin POST /dashboard-requests/:id/approve": {
+    "body": {
+      "error": {
+        "code": "password_required",
+        "details": null,
+        "message": "The password is not right"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "admin POST /dashboard-requests/:id/refuse": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such request"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin POST /dashboard-requests/:id/revoke": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such request"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "admin POST /dashboard-targets": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
   "admin POST /me/agent-tokens": {
     "body": {
       "error": {
@@ -672,6 +748,30 @@
     "content-type": "application/json",
     "status": 422
   },
+  "admin PUT /dashboard-targets/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "admin PUT /dashboard-targets/:id/members": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
   "admin PUT /identity-providers/:name": {
     "body": {
       "error": {
@@ -757,6 +857,18 @@
     "status": 401
   },
   "anonymous DELETE /consents/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous DELETE /dashboard-targets/:id": {
     "body": {
       "error": {
         "code": "unauthorized",
@@ -973,6 +1085,30 @@
     "status": 401
   },
   "anonymous GET /consents": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /dashboard-requests": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous GET /dashboard-targets": {
     "body": {
       "error": {
         "code": "unauthorized",
@@ -1272,6 +1408,54 @@
     "content-type": "application/json",
     "status": 401
   },
+  "anonymous POST /dashboard-requests/:id/approve": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /dashboard-requests/:id/refuse": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /dashboard-requests/:id/revoke": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous POST /dashboard-targets": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
   "anonymous POST /me/agent-tokens": {
     "body": {
       "error": {
@@ -1440,6 +1624,30 @@
     "content-type": "application/json",
     "status": 401
   },
+  "anonymous PUT /dashboard-targets/:id": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
+  "anonymous PUT /dashboard-targets/:id/members": {
+    "body": {
+      "error": {
+        "code": "unauthorized",
+        "details": null,
+        "message": "Sign in first"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 401
+  },
   "anonymous PUT /identity-providers/:name": {
     "body": {
       "error": {
@@ -1525,6 +1733,18 @@
     "status": 403
   },
   "user DELETE /consents/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user DELETE /dashboard-targets/:id": {
     "body": {
       "error": {
         "code": "forbidden",
@@ -1737,6 +1957,26 @@
     "status": 403
   },
   "user GET /consents": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user GET /dashboard-requests": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "user GET /dashboard-targets": {
     "body": {
       "error": {
         "code": "forbidden",
@@ -2054,6 +2294,54 @@
     "content-type": "application/json",
     "status": 403
   },
+  "user POST /dashboard-requests/:id/approve": {
+    "body": {
+      "error": {
+        "code": "password_required",
+        "details": null,
+        "message": "The password is not right"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user POST /dashboard-requests/:id/refuse": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such request"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "user POST /dashboard-requests/:id/revoke": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such request"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "user POST /dashboard-targets": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
   "user POST /me/agent-tokens": {
     "body": {
       "error": {
@@ -2222,6 +2510,30 @@
     "content-type": "application/json",
     "status": 403
   },
+  "user PUT /dashboard-targets/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "user PUT /dashboard-targets/:id/members": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
   "user PUT /identity-providers/:name": {
     "body": {
       "error": {
@@ -2307,6 +2619,18 @@
     "status": 403
   },
   "viewer DELETE /consents/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer DELETE /dashboard-targets/:id": {
     "body": {
       "error": {
         "code": "forbidden",
@@ -2509,6 +2833,22 @@
     "body": {
       "items": "array",
       "next_cursor": "null"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /dashboard-requests": {
+    "body": {
+      "items": "array"
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 200
+  },
+  "viewer GET /dashboard-targets": {
+    "body": {
+      "items": "array"
     },
     "cache-control": "no-store",
     "content-type": "application/json",
@@ -2792,6 +3132,54 @@
     "content-type": "application/json",
     "status": 403
   },
+  "viewer POST /dashboard-requests/:id/approve": {
+    "body": {
+      "error": {
+        "code": "password_required",
+        "details": null,
+        "message": "The password is not right"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer POST /dashboard-requests/:id/refuse": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such request"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "viewer POST /dashboard-requests/:id/revoke": {
+    "body": {
+      "error": {
+        "code": "not_found",
+        "details": null,
+        "message": "There is no such request"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 404
+  },
+  "viewer POST /dashboard-targets": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
   "viewer POST /me/agent-tokens": {
     "body": {
       "error": {
@@ -2949,6 +3337,30 @@
     "status": 403
   },
   "viewer PUT /clients/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer PUT /dashboard-targets/:id": {
+    "body": {
+      "error": {
+        "code": "forbidden",
+        "details": null,
+        "message": "Your role does not allow this"
+      }
+    },
+    "cache-control": "no-store",
+    "content-type": "application/json",
+    "status": 403
+  },
+  "viewer PUT /dashboard-targets/:id/members": {
     "body": {
       "error": {
         "code": "forbidden",

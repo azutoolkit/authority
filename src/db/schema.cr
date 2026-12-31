@@ -115,6 +115,64 @@ AuthorityDB = Azu::CQL.schema :authority_db do
     text :updated_at, null: true
   end
 
+  table :dashboard_members do
+    primary :id, String, auto_increment: false
+    text :target_id
+    text :user_id
+    boolean :may_ask
+    boolean :may_approve
+    timestamps
+    check "(may_ask OR may_approve)", name: "dashboard_members_may_something"
+    index [:target_id]
+    index [:target_id, :user_id], unique: true
+    index [:user_id]
+    foreign_key [:target_id], references: :dashboard_targets, references_columns: [:id], on_delete: :cascade
+    foreign_key [:user_id], references: :users, references_columns: [:id], on_delete: :cascade
+  end
+
+  table :dashboard_requests do
+    primary :id, String, auto_increment: false
+    text :target_id
+    text :user_id
+    text :client_id
+    text :scopes
+    text :reason
+    text :ticket, null: true
+    integer :minutes
+    timestamp :asked_at
+    timestamp :expires_at
+    timestamp :approved_at, null: true
+    timestamp :refused_at, null: true
+    text :decided_by, null: true
+    text :note, null: true
+    timestamp :ends_at, null: true
+    timestamp :tokens_valid_from, null: true
+    timestamp :revoked_at, null: true
+    text :revoked_by, null: true
+    timestamps
+    check "((approved_at IS NULL) = (ends_at IS NULL))", name: "dashboard_requests_approval_ends"
+    check "((decided_by IS NULL) OR ((decided_by)::text <> (user_id)::text))", name: "dashboard_requests_decided_by_someone_else"
+    check "(NOT ((approved_at IS NOT NULL) AND (refused_at IS NOT NULL)))", name: "dashboard_requests_one_decision"
+    index [:client_id]
+    index [:target_id]
+    index [:target_id, :user_id]
+    index [:user_id]
+    foreign_key [:client_id], references: :clients, references_columns: [:id], on_delete: :cascade
+    foreign_key [:target_id], references: :dashboard_targets, references_columns: [:id], on_delete: :cascade
+    foreign_key [:user_id], references: :users, references_columns: [:id], on_delete: :cascade
+  end
+
+  table :dashboard_targets do
+    primary :id, String, auto_increment: false
+    text :name
+    text :resource
+    integer :max_minutes
+    timestamp :disabled_at, null: true
+    timestamps
+    index [:name], unique: true
+    index [:resource], unique: true
+  end
+
   table :device_codes do
     primary :id, String, auto_increment: false
     text :client_id
@@ -127,6 +185,9 @@ AuthorityDB = Azu::CQL.schema :authority_db do
     timestamp :approved_at, null: true
     timestamp :denied_at, null: true
     timestamp :expires_at
+    text :resource, null: true
+    text :dpop_jkt, null: true
+    text :dashboard_request_id, null: true
     timestamps
     check "(NOT ((approved_at IS NOT NULL) AND (denied_at IS NOT NULL)))", name: "device_codes_one_decision"
     index [:client_id]

@@ -1,0 +1,9 @@
+{% extends "mailers/layout.html.jinja" %}
+{% block content %}
+{% if ends_at != "" %}
+<p>{{ by | e }} let you look at the dashboard of <strong>{{ target | e }}</strong> until {{ ends_at }}. Your command line goes on by itself.</p>
+<p>If you did not ask for this, end it at once and tell the people who run this server: <a href="{{ link | e }}">production access</a>.</p>
+{% else %}
+<p>{{ by | e }} refused your request to look at the dashboard of <strong>{{ target | e }}</strong>. <a href="{{ link | e }}">See why</a>.</p>
+{% endif %}
+{% endblock %}

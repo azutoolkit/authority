@@ -1,4 +1,4 @@
-import type { AgentRequest, AgentToken, AgentTokenInput, AuditEvent, AuditFilter, Client, ClientFilter, ClientInput, ClientSecret, Consent, Enrolment, GrantType, Identity, Me, Overview, Page, Paging, Provider, ProviderInput, Role, Scope, Session, Setting, SigningKey, User, UserFilter } from '~/types/api'
+import type { AgentRequest, AgentToken, AgentTokenInput, AuditEvent, AuditFilter, Client, ClientFilter, ClientInput, ClientSecret, Consent, DashboardRequest, DashboardTarget, DashboardTargetInput, Enrolment, GrantType, Identity, Me, Overview, Page, Paging, Provider, ProviderInput, Role, Scope, Session, Setting, SigningKey, User, UserFilter } from '~/types/api'
 
 /** Everything the console needs from a backend. `liveDriver` speaks HTTP, `mockDriver` keeps made-up data in memory. */
 export interface AuthorityApi {
@@ -69,6 +69,19 @@ export interface AuthorityApi {
     revokeToken(id: string, own: boolean): Promise<void>
     requests(): Promise<AgentRequest[]>
     decide(id: string, allow: boolean, note: string): Promise<void>
+  }
+  /** Looking at the dashboards of deployments. Whoever a target names decides, whatever their role. */
+  dashboards: {
+    requests(): Promise<DashboardRequest[]>
+    approve(id: string, password: string, note: string): Promise<void>
+    refuse(id: string, note: string): Promise<void>
+    revoke(id: string): Promise<void>
+    targets(): Promise<DashboardTarget[]>
+    createTarget(input: DashboardTargetInput): Promise<DashboardTarget>
+    updateTarget(id: string, input: DashboardTargetInput): Promise<DashboardTarget>
+    removeTarget(id: string): Promise<void>
+    /** Neither `may_ask` nor `may_approve` takes the person off the target. */
+    setMember(id: string, member: { email: string; may_ask: boolean; may_approve: boolean }): Promise<DashboardTarget>
   }
   audit: {
     list(filter: AuditFilter & Paging): Promise<Page<AuditEvent>>
