@@ -77,6 +77,8 @@ Before people depend on it:
 - [ ] **Second factor for the console** is on, in the settings.
 - [ ] A restored backup starts with your copy of `AUTHORITY_SECRETS_KEY`.
 
+To see its requests, queries and errors while it runs, [look at production](look-at-production.md).
+
 ## Update
 
 Start the new version of the server, then of the worker. Migrations are applied when the server starts. Take a backup first: a migration is not undone by starting the old version.

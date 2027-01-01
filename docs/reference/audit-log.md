@@ -15,7 +15,7 @@ Every sign-in and every change is recorded, with who did it, from which address,
 | `failed` | Something broke |
 | `pending` | The server stopped in the middle. Check whether it happened |
 
-A change of who has access is written as `pending` before it is made. If the log cannot be written, the change does not happen.
+A change of who has access is written as `pending` before it is made. If the log cannot be written, the change does not happen. In the same way nobody gets into the dashboard for production without a record of it.
 
 ## Actions
 
@@ -34,6 +34,7 @@ A change of who has access is written as `pending` before it is made. If the log
 | `provider.` | `save`, `delete` |
 | `signing_key.` | `rotate` |
 | `audit.` | `export` |
+| `dashboard.` | `open`, `close`: a visit to the [dashboard for production](../how-to/look-at-production.md) |
 
 What an agent did names both the agent and the person it acted for.
 

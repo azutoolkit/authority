@@ -14,10 +14,16 @@ module Authority
     # Records something that has happened. A log that cannot be written is reported, and does not undo it.
     def self.record(action : String, actor : Actor, target : Target? = nil, outcome : String = "ok",
                     detail : NamedTuple? = nil) : Nil
-      write(action, actor, target, outcome, detail)
+      record!(action, actor, target, outcome, detail)
       tell_developers(action, outcome)
     rescue error : DB::Error | CQL::Error | IO::Error
       Log.error(exception: error) { "audit event #{action} could not be written" }
+    end
+
+    # Records something that must not happen unseen: raises when the log cannot be written.
+    def self.record!(action : String, actor : Actor, target : Target? = nil, outcome : String = "ok",
+                     detail : NamedTuple? = nil) : Nil
+      write(action, actor, target, outcome, detail)
     end
 
     # Runs the block with a record of the attempt already written, so that a change of who has access can never happen

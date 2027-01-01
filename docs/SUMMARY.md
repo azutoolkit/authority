@@ -12,6 +12,7 @@
 * [How-to Guides](how-to/README.md)
   * [Run it with Docker Compose](how-to/run-with-docker-compose.md)
   * [Run it in production](how-to/run-in-production.md)
+  * [Look at production](how-to/look-at-production.md)
   * [Move an application from Authority 1.x](how-to/move-from-1x.md)
   * [Sign in from a browser or mobile app](how-to/browser-and-mobile-apps.md)
   * [Sign in from a device or command line](how-to/devices.md)

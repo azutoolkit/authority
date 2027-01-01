@@ -4,6 +4,7 @@
 
 - [Run it with Docker Compose](run-with-docker-compose.md)
 - [Run it in production](run-in-production.md)
+- [Look at production](look-at-production.md)
 - [Protect accounts](protect-accounts.md)
 - [Sign in with Google, GitHub and others](social-sign-in.md)
 - [Change secrets and keys](change-secrets-and-keys.md)
