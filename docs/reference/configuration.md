@@ -25,6 +25,19 @@ The server and the worker read the same variables. A file `.env` beside the serv
 | `PERFORMANCE_MONITORING` | `false` | Records requests for `/dev-dashboard`, in development only |
 | `AUTHORITY_ACCOUNT_PASSWORD` | | Read by the [command line](command-line.md) instead of asking |
 
+### The dashboard for production
+
+Off by default. [Look at production](../how-to/look-at-production.md) explains it. Only the server reads these, not the worker.
+
+| Variable | Default | |
+| --- | --- | --- |
+| `REMOTE_DASHBOARD_PEOPLE` | | Who may look: `name ssh-ed25519 AAAA…`, several separated by `;`. Opens the listener |
+| `REMOTE_DASHBOARD_APPROVERS` | | In the same form, who has to approve each visit. Nobody approves their own |
+| `REMOTE_DASHBOARD_REQUIRE_TOUCH` | `false` | Takes only hardware keys that were touched: the approver's, or without approvers the visitor's |
+| `REMOTE_DASHBOARD_ENABLED` | | `false` closes the dashboard whatever the lists say |
+| `REMOTE_DASHBOARD_URL` | `AUTHORITY_URL` | The name of the deployment that a visitor signs for: an `https` address without a path |
+| `REMOTE_DASHBOARD_PORT` | `7070` | The port on `127.0.0.1` |
+
 ## Settings
 
 An administrator changes these in the console. All processes use the new value within five seconds.

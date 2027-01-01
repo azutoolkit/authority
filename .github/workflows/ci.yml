@@ -171,6 +171,10 @@ jobs:
           } > .env.compose
       - name: Build the image
         run: $COMPOSE build server
+      - name: A host's own SSH server would let the app's account in, and the image has none
+        run: |
+          docker run --rm authority:2.0.0 sh -c 'test "$(stat -c "%a %U" ~/.ssh)" = "700 app" && test ! -e /usr/sbin/sshd'
+          docker run --rm -u root authority:2.0.0 sh -c 'test "$(getent shadow app | cut -d: -f2)" = "*" && test -x "$(getent passwd app | cut -d: -f7)"'
       - name: Refuse to start without the secrets
         run: |
           if docker run --rm authority:2.0.0 > refused.log 2>&1; then echo "it started"; exit 1; fi

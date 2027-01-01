@@ -4,6 +4,8 @@ require "azu/env"
 Azu::Env.load_all
 require "azu"
 require "azu/dev"
+# The same dashboard for listed people on other machines: a private listener, off unless REMOTE_DASHBOARD_PEOPLE names them
+require "azu/dev/remote"
 require "./initializers/**"
 # Only the schema: `azu db:migrate` and Authority.migrate! require the migrations themselves.
 require "./db/schema"
@@ -112,3 +114,6 @@ require "./api/**"
 
 # Here, so that `azu routes` and the dashboard list the API with the pages
 Azu::App.default.routes { mount Authority::API.app, at: Authority::API::PREFIX }
+
+# After the services: who looks through the remote dashboard is written down before it opens
+Authority::DashboardSessions.install(Azu::CONFIG)
