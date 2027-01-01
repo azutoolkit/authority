@@ -18,8 +18,6 @@ description: How often, how much and how long.
 | Calls of an agent | 60 a minute | An agent |
 | Changes of an agent that wait | 20, for a day | An agent |
 | Live agent tokens | 20, for 365 days each | A person |
-| Looks at production asked for | 10 an hour | A person |
-| A look at production | 15 to 240 minutes, after 4 hours of waiting at most | |
 | Body of a request to `/oauth/*` | 64 KiB | |
 | Entries of a page in the administration API | 200 | |
 
@@ -32,5 +30,4 @@ Behind a proxy, addresses are right only with `TRUSTED_PROXIES`.
 | Ended sessions | 30 days |
 | Ended agent tokens | 90 days |
 | Decided requests of agents | 30 days |
-| Requests to look at production | 90 days |
 | Audit log | For ever. Nothing deletes it |

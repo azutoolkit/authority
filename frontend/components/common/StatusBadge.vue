@@ -17,7 +17,6 @@ const STATUSES: Record<string, { variant: BadgeVariants['variant']; icon: Compon
   done: { variant: 'success', icon: CheckCircle2 },
   waiting: { variant: 'warning', icon: CircleDashed },
   declined: { variant: 'muted', icon: Ban },
-  revoked: { variant: 'muted', icon: Ban },
   pending: { variant: 'muted', icon: CircleDashed },
 }
 const view = computed(() => STATUSES[props.status] ?? { variant: 'muted' as const, icon: CircleDashed })

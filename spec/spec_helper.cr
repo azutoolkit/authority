@@ -22,9 +22,8 @@ end
 
 Spec.before_each do
   # Everything but the signing keys, which a spec that adds one drops. The other tables hang off these
-  AuthorityDB.exec("TRUNCATE users, clients, dashboard_targets, audit_events, settings, scopes, identity_providers, token_revocations CASCADE")
+  AuthorityDB.exec("TRUNCATE users, clients, audit_events, settings, scopes, identity_providers, token_revocations CASCADE")
   Authority::Settings.forget
-  Authority::DashboardTargets.forget
   Azu::Mail.clear_deliveries
   Authority.redis.run("flush") { |redis| redis.flushdb } # database 9, see .env.test
 end

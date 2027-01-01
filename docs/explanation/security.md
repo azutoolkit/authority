@@ -47,14 +47,6 @@ An agent reads text that others wrote, and text can hold instructions. So no rul
 
 When a change is allowed, the worker checks again that the agent's token and its person still stand. Between asking and deciding a lot can happen.
 
-## Two people for a look at production
-
-The dashboard of a running application shows a lot, so one person's account must not be enough to open it. The one who asks and the one who approves are always two, and the database refuses a row that says otherwise.
-
-A device code can be used to trick people: somebody starts a sign-in on their own machine and sends you the code. So the page names the deployment and tells you to compare the code, the request says who typed it, and an approver reads both before anything opens. The token is bound to a key that never leaves the command line, and is good for one deployment only.
-
-The deployment asks Authority every 15 seconds whether the token still counts. When Authority cannot be reached, the dashboard closes. That is the safe way round: nobody needs it to serve customers.
-
 ## What is left to you
 
 - `AUTHORITY_SECRETS_KEY` and the database together are everything. Keep them apart.

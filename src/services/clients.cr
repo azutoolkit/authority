@@ -147,10 +147,6 @@ module Authority
       if input.grant_types.includes?(TOKEN_EXCHANGE) && !input.grant_types.any? { |type| ASKING_GRANTS.includes?(type) }
         errors["grant_types"] << "must include one with which people allow the application, such as authorization_code, for it to act for them"
       end
-      # Whoever asks for a dashboard waits for somebody else to approve, which only the device page does
-      if DashboardAccess.asked?(input.scopes) && input.grant_types != [DEVICE_GRANT]
-        errors["grant_types"] << "must be #{DEVICE_GRANT} alone for the scope #{DashboardAccess::OBSERVE}"
-      end
       return if input.confidential
       needing = input.grant_types.select { |type| CONFIDENTIAL_GRANTS.includes?(type) }
       errors["grant_types"] << "need an application with a secret: #{needing.join(", ")}" unless needing.empty?

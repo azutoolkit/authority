@@ -258,47 +258,6 @@ export interface AgentRequest {
   error: string | null
 }
 
-/** Someone asked to look at the dashboard of a deployment. */
-export interface DashboardRequest {
-  id: string
-  target: Reference
-  user: Reference
-  reason: string
-  ticket: string | null
-  minutes: number
-  asked_at: string
-  /** How long it waits for an answer. */
-  expires_at: string
-  status: 'waiting' | 'active' | 'refused' | 'expired' | 'ended' | 'revoked'
-  decided_by: Reference | null
-  decided_at: string | null
-  note: string | null
-  ends_at: string | null
-  /** What the caller may do with it now. */
-  can_decide: boolean
-  can_revoke: boolean
-}
-
-export interface DashboardMember {
-  user: Reference
-  may_ask: boolean
-  may_approve: boolean
-}
-
-export interface DashboardTargetInput {
-  name: string
-  /** The address the application calls itself by. */
-  resource: string
-  max_minutes: number
-  enabled: boolean
-}
-
-/** A deployment whose dashboard may be looked at. */
-export interface DashboardTarget extends DashboardTargetInput {
-  id: string
-  members: DashboardMember[]
-}
-
 export interface Paging {
   limit?: number
   cursor?: string | null

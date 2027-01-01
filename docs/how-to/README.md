@@ -6,7 +6,6 @@
 - [Run it in production](run-in-production.md)
 - [Protect accounts](protect-accounts.md)
 - [Sign in with Google, GitHub and others](social-sign-in.md)
-- [Approve looks at production](production-access.md)
 - [Change secrets and keys](change-secrets-and-keys.md)
 
 **Building applications**

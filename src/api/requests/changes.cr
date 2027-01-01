@@ -138,47 +138,6 @@ module Authority::API
     validate note, size: 0..200
   end
 
-  struct DashboardTargetRequest
-    include Azu::Request
-
-    @[Azu::Doc("What people call it: small letters, digits and -")]
-    getter name : String
-    @[Azu::Doc("The address the application calls itself by: its REMOTE_DASHBOARD_URL")]
-    getter resource : String
-    @[Azu::Doc("The longest one approval lasts, 15 to 240")]
-    getter max_minutes : Int32 = 240
-    getter? enabled : Bool = true
-
-    def input : Authority::DashboardTargets::Input
-      Authority::DashboardTargets::Input.new(name, resource, max_minutes, enabled?)
-    end
-  end
-
-  struct DashboardMemberRequest
-    include Azu::Request
-
-    getter email : String
-    getter? may_ask : Bool = false
-    @[Azu::Doc("Neither takes the person off the target")]
-    getter? may_approve : Bool = false
-  end
-
-  struct DashboardApprovalRequest
-    include Azu::Request
-
-    @[Azu::Doc("The password of the account; leave it out when it has none")]
-    getter password : String = ""
-    @[Azu::Doc("Kept with the approval")]
-    getter note : String = ""
-  end
-
-  struct DashboardRefusalRequest
-    include Azu::Request
-
-    @[Azu::Doc("What to tell the person")]
-    getter note : String = ""
-  end
-
   struct KeyRotationRequest
     include Azu::Request
 

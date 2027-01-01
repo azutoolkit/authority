@@ -22,7 +22,6 @@
   * [Connect an AI agent](how-to/connect-an-agent.md)
   * [Sign in with Google, GitHub and others](how-to/social-sign-in.md)
   * [Protect accounts](how-to/protect-accounts.md)
-  * [Approve looks at production](how-to/production-access.md)
   * [Change secrets and keys](how-to/change-secrets-and-keys.md)
   * [Work on Authority itself](how-to/develop.md)
 

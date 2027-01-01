@@ -1,36 +1,13 @@
 {% extends "authority/layout.jinja" %}
-{% block title %}{% if dashboard %}Look at {{ dashboard.target | e }}{% else %}Allow {{ application | e }}{% endif %}{% endblock %}
+{% block title %}Allow {{ application | e }}{% endblock %}
 {% block content %}
-{% if dashboard %}
-<div><h1>Look at {{ dashboard.target | e }}?</h1><p class="lead">Signed in as {{ email | e }}. Check that your own command line shows <code>{{ user_code | e }}</code>. If somebody sent you this code, stop here.</p></div>
-{% if dashboard.standing != "" %}
-{% if dashboard.standing == "active" %}<p>You were let in until {{ dashboard.until }}. This command line can go on with that; any other you connected stops.</p>
-{% else %}<p>You asked already, and nobody has answered. Your request waits until {{ dashboard.until }}. This command line can wait for the answer in place of the one before.</p>{% endif %}
-<form class="choices" action="/device/access" method="post">
-  {{ csrf_tag | safe }}
-  <input type="hidden" name="user_code" value="{{ user_code | e }}">
-  <button class="primary" type="submit" name="decision" value="continue">Go on</button>
-</form>
-{% else %}
-<p>You will see the dashboard of a running deployment. Somebody else has to approve it, and everything is recorded.</p>
-<form class="stack" action="/device/access" method="post">
-  {{ csrf_tag | safe }}
-  <input type="hidden" name="user_code" value="{{ user_code | e }}">
-  <label>Why <input name="reason" required minlength="{{ dashboard.reason_min }}" maxlength="{{ dashboard.reason_max }}" autocomplete="off" autofocus></label>
-  <label>Ticket (optional) <input name="ticket" maxlength="100" autocomplete="off"></label>
-  <label>Minutes, at most {{ dashboard.max_minutes }} <input name="minutes" type="number" required min="{{ dashboard.min_minutes }}" max="{{ dashboard.max_minutes }}" value="{{ dashboard.minutes }}"></label>
-  <button class="primary" type="submit" name="decision" value="ask">Ask for approval</button>
-</form>
-{% endif %}
-{% else %}
 <div><h1>Allow {{ application | e }} on your device?</h1><p class="lead">Signed in as {{ email | e }}. Check that your device shows <code>{{ user_code | e }}</code>.</p></div>
 <p>It will be able to:</p>
 <ul class="scopes">{% for scope in scopes %}<li>{{ scope | e }}</li>{% endfor %}</ul>
-{% endif %}
-<form class="{% if dashboard %}stack{% else %}choices{% endif %}" action="/device/decision" method="post">
+<form class="choices" action="/device/decision" method="post">
   {{ csrf_tag | safe }}
   <input type="hidden" name="user_code" value="{{ user_code | e }}">
-  <button type="submit" name="decision" value="refuse">{% if dashboard %}This was not me{% else %}Refuse{% endif %}</button>
-  {% if not dashboard %}<button class="primary" type="submit" name="decision" value="allow">Allow</button>{% endif %}
+  <button type="submit" name="decision" value="refuse">Refuse</button>
+  <button class="primary" type="submit" name="decision" value="allow">Allow</button>
 </form>
 {% endblock %}

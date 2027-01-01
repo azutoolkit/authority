@@ -24,7 +24,6 @@ module Authority::OAuth
       config.access_ttl = Settings.access_lifetime
       config.refresh_ttl = Settings.refresh_idle_time
       config.refresh_absolute_ttl = Settings.refresh_lifetime
-      config.resources = DashboardTargets.resources
 
       ring = SigningKeys.ring
       return if config.signing_key_id == ring.id && config.verification_keys == ring.public_pems
@@ -63,8 +62,6 @@ module Authority::OAuth
       config.userinfo = ->OwnerDirectory.userinfo(String)
       config.may_act = ->(request : Authly::MayActRequest) { Delegation.allowed?(request) }
       config.issuance_options = ->options(String, String)
-      # An application that is told of a dashboard token writes who came into its own log
-      config.introspection_username = ->(subject : String) { User.find_by(id: subject).try(&.email) }
       # Who may sign in is decided in the second one, which knows the browser
       config.social_owner_resolver = ->(profile : Authly::SocialProfile) { "#{profile.provider}:#{profile.uid}".as(String?) }
       config.on_social_authenticated = ->(context : HTTP::Server::Context, profile : Authly::SocialProfile, _subject : String, _token : Authly::AccessToken?) do

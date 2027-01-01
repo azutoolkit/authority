@@ -30,8 +30,6 @@ A change of who has access is written as `pending` before it is made. If the log
 | `scope.` | `create`, `update`, `delete` |
 | `agent_token.` | `create`, `revoke` |
 | `agent_request.` | `allow`, `decline` |
-| `dashboard_access.` | `ask`, `continue`, `approve`, `refuse`, `revoke` |
-| `dashboard_target.` | `create`, `update`, `delete`, `member` |
 | `setting.` | `change`, `reset` |
 | `provider.` | `save`, `delete` |
 | `signing_key.` | `rotate` |

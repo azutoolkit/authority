@@ -6,11 +6,7 @@ const emit = defineEmits<{ navigate: [] }>()
 const route = useRoute()
 const session = useSessionStore()
 const requests = useRequestsStore()
-const looks = useDashboardRequestsStore()
-// Whoever may approve or ask to look at production may have no role here at all
-const open = (to: string) => session.isViewer || (to === '/production-access' && looks.items.length > 0)
-const items = computed(() => DESTINATIONS.filter((item) => item.own || (open(item.to) && !session.enrolling)))
-const waiting = (to: string) => (to === '/agents' ? requests.waiting : to === '/production-access' ? looks.toDecide.length : 0)
+const items = computed(() => DESTINATIONS.filter((item) => item.own || (session.isViewer && !session.enrolling)))
 const active = (to: string) => (to === '/' ? route.path === '/' : route.path === to || route.path.startsWith(`${to}/`))
 </script>
 
@@ -29,7 +25,7 @@ const active = (to: string) => (to === '/' ? route.path === '/' : route.path ===
       >
         <component :is="item.icon" class="size-4 shrink-0" aria-hidden="true" />
         <span :class="collapsed ? 'sr-only' : ''">{{ item.label }}</span>
-        <Badge v-if="waiting(item.to) && !collapsed" variant="warning" class="ml-auto">{{ waiting(item.to) }}<span class="sr-only"> waiting</span></Badge>
+        <Badge v-if="item.to === '/agents' && requests.waiting && !collapsed" variant="warning" class="ml-auto">{{ requests.waiting }}<span class="sr-only"> waiting</span></Badge>
       </NuxtLink>
     </template>
   </nav>

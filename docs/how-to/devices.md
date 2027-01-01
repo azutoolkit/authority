@@ -45,5 +45,3 @@ curl https://auth.example.com/oauth/token -d client_id=$CLIENT_ID -d device_code
 | `access_denied` | They refused. Stop |
 | `invalid_grant` | The code expired or was used. Start over with a new one |
 | `access_token`, … | Done |
-
-The scope `dashboard:observe` works differently: the person cannot allow it alone. See [Approve looks at production](production-access.md).

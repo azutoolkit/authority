@@ -47,7 +47,7 @@ module Authority
         admit_public_client(context.request)
       end
       return if path == "/oauth/introspect" && !confidential_caller?(context)
-      return if path == "/oauth/device/code" && !(device_client?(context) && dashboard_request?(context) && device_request_allowed?(context))
+      return if path == "/oauth/device/code" && !(device_client?(context) && device_request_allowed?(context))
       drop_fallen_token(context.request, path)
       authly(context)
     end
@@ -98,25 +98,6 @@ module Authority
       client = Client.enabled(context.request.form_params["client_id"]?.to_s)
       return true if client.nil? || client.may_use?(Clients::DEVICE_GRANT)
       json(context, :bad_request, {error: "unauthorized_client", error_description: "The application is not registered for devices"})
-      false
-    end
-
-    # Who asks to look at a dashboard names one deployment, holds a key, and asks for nothing else.
-    private def dashboard_request?(context : HTTP::Server::Context) : Bool
-      params = context.request.form_params
-      scopes = WordList.parse(params["scope"]?.to_s)
-      return true unless DashboardAccess.asked?(scopes)
-      error, reason =
-        if scopes != [DashboardAccess::OBSERVE]
-          {"invalid_scope", "Ask for #{DashboardAccess::OBSERVE} alone"}
-        elsif params.fetch_all("resource").size != 1
-          {"invalid_target", "Name one deployment as the resource"}
-        elsif !context.request.headers.has_key?("DPoP")
-          {"invalid_dpop_proof", "The token is bound to a key: send a DPoP proof"}
-        else
-          return true
-        end
-      json(context, :bad_request, {error: error, error_description: reason})
       false
     end
 

@@ -74,16 +74,6 @@ module Authority::API
       post "/agent-requests/:id/allow", Agents::AllowEndpoint, success_status: 204, summary: "Allow a change an agent asked for"
       post "/agent-requests/:id/decline", Agents::DeclineEndpoint, success_status: 204, summary: "Decline a change an agent asked for"
 
-      get "/dashboard-requests", Dashboards::RequestsEndpoint, role: :user, summary: "List who asked to look at the dashboard of a deployment"
-      post "/dashboard-requests/:id/approve", Dashboards::ApproveEndpoint, role: :user, success_status: 204, summary: "Let someone look at a dashboard"
-      post "/dashboard-requests/:id/refuse", Dashboards::RefuseEndpoint, role: :user, success_status: 204, summary: "Refuse to let someone look at a dashboard"
-      post "/dashboard-requests/:id/revoke", Dashboards::RevokeEndpoint, role: :user, success_status: 204, summary: "End someone's look at a dashboard"
-      get "/dashboard-targets", Dashboards::TargetsEndpoint, role: :viewer, summary: "List the deployments whose dashboard may be looked at"
-      post "/dashboard-targets", Dashboards::CreateTargetEndpoint, role: :super_admin, success_status: 201, summary: "Add a deployment"
-      put "/dashboard-targets/:id", Dashboards::UpdateTargetEndpoint, role: :super_admin, summary: "Change a deployment"
-      delete "/dashboard-targets/:id", Dashboards::DeleteTargetEndpoint, role: :super_admin, success_status: 204, summary: "Delete a deployment"
-      put "/dashboard-targets/:id/members", Dashboards::MemberEndpoint, role: :super_admin, summary: "Say who may ask and who approves"
-
       get "/settings", Server::SettingsEndpoint, summary: "List the settings"
       put "/settings/:name", Server::ChangeSettingEndpoint, summary: "Change a setting"
       delete "/settings/:name", Server::ResetSettingEndpoint, summary: "Put a setting back to its default"

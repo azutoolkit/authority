@@ -1,5 +1,5 @@
-# What may happen once happens once, however many ask at the same moment: a code, a refresh token and the answer to a
-# request to look at production, against a real PostgreSQL, in universes that differ in which request goes on next.
+# What may be used once is used once, however many ask at the same moment: a code and a refresh token, against a real
+# PostgreSQL, in universes that differ in which request goes on next.
 #
 #   crystal build spec/sim/single_use.cr -Dazu_sim -o bin/single_use_sim
 #   bin/single_use_sim --seeds 100              # every universe must hold
@@ -16,7 +16,6 @@ require "../../src/db/migrate"
 require "azu/testing"
 require "../support/browser"
 require "../support/factory"
-require "../support/dashboards"
 
 # The mistake the store must not make, to show that the simulation finds it.
 class Authority::OAuth::RevocationStore
@@ -24,15 +23,6 @@ class Authority::OAuth::RevocationStore
     return previous_def unless ENV["RACY"]?
     return false if revoked?(token_id)
     revoke(token_id, ttl)
-    true
-  end
-end
-
-class Authority::DashboardAccess
-  private def answer(request : DashboardRequest, columns : Hash(Symbol, DB::Any)) : Bool
-    return previous_def unless ENV["RACY"]?
-    return false unless DashboardRequest.find!(request.id!).waiting?
-    DashboardRequest.where(id: request.id!).update_all(approved_at: Azu::Clock.now, ends_at: 1.hour.from_now)
     true
   end
 end
@@ -52,16 +42,12 @@ module SingleUse
   class_property! application : {Authority::Client, String}
   class_property code = ""
   class_property refresh_token = ""
-  class_property! request : Authority::DashboardRequest
-  class_getter approvers = [] of Authority::User
 
   def self.start_over : Nil
     winners.clear
-    approvers.clear
-    AuthorityDB.exec("TRUNCATE users, clients, dashboard_targets, audit_events, settings, scopes, identity_providers, token_revocations CASCADE")
+    AuthorityDB.exec("TRUNCATE users, clients, audit_events, settings, scopes, identity_providers, token_revocations CASCADE")
     Authority.redis.run("flush", &.flushdb)
     Authority::Settings.forget
-    Authority::DashboardTargets.forget
     Authority::SigningKeys.forget
     CQL::ULIDCompat.start_over
   end
@@ -75,28 +61,6 @@ module SingleUse
     first = code_in(browser.submit(path, {"decision" => "approve"}))
     self.refresh_token = exchange(client, first).not_nil!["refresh_token"].as_s
     self.code = code_in(browser.get(path)) # allowed before, so nobody is asked
-    self.request = ask_for_production
-  end
-
-  # Somebody waits for an answer, and several people may give it.
-  private def self.ask_for_production : Authority::DashboardRequest
-    asker = Factory.user
-    ASKING.times { approvers << Factory.with_two_factor(Factory.user) }
-    Factory.target([asker], approvers)
-    device = Authority::DeviceCode.new(Factory.dashboard_client.id!, "digest", "BCDF-GHJK", "dashboard:observe", 5, 15.minutes.from_now)
-    device.resource = Factory::RESOURCE
-    device.save!
-    Authority::DashboardAccess.new(Authority::Actor.user(asker)).ask(asker, device, "Checkout answers 500", nil, 60)
-  end
-
-  # Half of them approve, half refuse.
-  def self.decide(index : Int32) : Nil
-    access = Authority::DashboardAccess.new(Authority::Actor.user(approvers[index]))
-    index.even? ? access.approve(request) : access.refuse(request)
-    winners[request.id!] += 1
-  rescue Authority::Conflict
-  rescue error : DB::Error | PQ::PQError # a fault: over HTTP it would be a 500, and whoever clicked would not know
-    raise error unless Azu::Sim.world?.try(&.faults.active?)
   end
 
   private def self.code_in(answer) : String
@@ -110,7 +74,7 @@ module SingleUse
   # Without faults somebody must win; with them the winner's answer may be the one that was lost.
   def self.won!(used : String) : Nil
     return if Azu::Sim.world?.try(&.faults.active?)
-    raise "#{winners[used]} won, not one" unless winners[used] == 1
+    raise "#{winners[used]} got tokens, not one" unless winners[used] == 1
   end
 
   def self.exchange(client, code : String)
@@ -158,14 +122,9 @@ Azu::Sim.scenario "one refresh token, used by many" do |sim|
   raise "the family of a refresh token that was used twice still works" if still
 end
 
-Azu::Sim.scenario "one request to look at production, answered by many" do |sim|
-  sim.concurrently(SingleUse::ASKING) { |index| SingleUse.decide(index) }
-  SingleUse.won!(SingleUse.request.id!)
-end
-
 Azu::Sim.invariant "used once" do
   twice = SingleUse.winners.count { |_, times| times > 1 }
-  twice == 0 || "#{twice} code, refresh token or request was used more than once"
+  twice == 0 || "#{twice} code or refresh token gave tokens more than once"
 end
 
 Azu::Sim.main

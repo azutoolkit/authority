@@ -1,7 +1,0 @@
-{% extends "mailers/layout.html.jinja" %}
-{% block content %}
-<p>{{ asker | e }} asks to look at the dashboard of <strong>{{ target | e }}</strong> for {{ minutes }} minutes.</p>
-<p>Reason: {{ reason | e }}{% if ticket != "" %} ({{ ticket | e }}){% endif %}</p>
-<p>You are one of those who approve it. If you did not expect this, ask {{ asker | e }} before you do. Nothing happens unless somebody approves by {{ until }}.</p>
-<p><a href="{{ link | e }}">Decide in the console</a></p>
-{% endblock %}
