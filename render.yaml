@@ -1,6 +1,11 @@
-# Authority on Render, for trying it out, on free plans only. Not for production: a free database is deleted after 30 days,
-# a free Key Value keeps nothing when it restarts, and the server sleeps when nobody uses it.
+# Authority on Render, for trying it out, on a free plan only. Not for production: the server sleeps when nobody uses it,
+# and its Redis, which runs in the same container, is emptied with it (sign-ins in progress, queued mail, changes that
+# wait for a person). Accounts, clients and revoked tokens are in PostgreSQL and stay.
 # docs/how-to/run-in-production.md says what production needs.
+#
+# It asks for one value: DATABASE_URL, an empty PostgreSQL database from another provider, because Render deletes a free
+# one after 30 days. Take `channel_binding` out of the address if it is there.
+# All free web services of a workspace share its free hours of the month; when they run out, all of them stop.
 #
 # No secret is written here: each is generated in the Render account of whoever applies this file.
 services:
@@ -9,21 +14,15 @@ services:
     runtime: docker
     plan: free
     region: oregon
-    # Migrates, makes the first account, and runs the worker beside the server
+    # Starts Redis, migrates, makes the first account, and runs the worker beside the server
     dockerCommand: sh ./render.sh
     healthCheckPath: /ready
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: authority-db
-          property: connectionString
-      - key: REDIS_URL
-        fromService:
-          type: keyvalue
-          name: authority-redis
-          property: connectionString
+        sync: false
+      # Of the server and of the worker each
       - key: DATABASE_POOL_SIZE
-        value: "10"
+        value: "5"
       # Render's proxies reach the server from the container itself and from private addresses
       - key: TRUSTED_PROXIES
         value: 127.0.0.1,10.0.0.0/8
@@ -38,20 +37,3 @@ services:
       # Free services cannot reach ports 25, 465 and 587: use a provider that offers another, such as 2525.
       - key: MAIL_URL
         value: smtp://localhost:1025?tls=none
-
-  # Queued mail and jobs must never be evicted
-  - type: keyvalue
-    name: authority-redis
-    plan: free
-    region: oregon
-    maxmemoryPolicy: noeviction
-    ipAllowList: []
-
-databases:
-  - name: authority-db
-    plan: free
-    region: oregon
-    postgresMajorVersion: "16"
-    databaseName: authority
-    user: authority
-    ipAllowList: []
