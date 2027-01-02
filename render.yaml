@@ -1,18 +1,20 @@
-# Authority on Render, for trying it out, on a free plan only. Not for production: the server sleeps when nobody uses it,
-# and its Redis, which runs in the same container, is emptied with it (sign-ins in progress, queued mail, changes that
-# wait for a person). Accounts, clients and revoked tokens are in PostgreSQL and stay.
+# Authority on Render, for trying it out and for small use: one small paid web service and nothing else. Its Redis runs in
+# the same container and is emptied by each restart and deploy (sign-ins in progress, queued mail, changes that wait for a
+# person). Accounts, clients and revoked tokens are in PostgreSQL and stay.
 # docs/how-to/run-in-production.md says what production needs.
 #
 # It asks for one value: DATABASE_URL, an empty PostgreSQL database from another provider, because Render deletes a free
 # one after 30 days. Take `channel_binding` out of the address if it is there.
-# All free web services of a workspace share its free hours of the month; when they run out, all of them stop.
+# `plan: free` works too, but it sleeps when nobody uses it, which empties Redis as well, and it has no SSH.
 #
 # No secret is written here: each is generated in the Render account of whoever applies this file.
 services:
   - type: web
     name: authority
     runtime: docker
-    plan: free
+    plan: 0.5c-512mb
+    # One: a second would have a Redis of its own
+    numInstances: 1
     region: oregon
     # Starts Redis, migrates, makes the first account, and runs the worker beside the server
     dockerCommand: sh ./render.sh
