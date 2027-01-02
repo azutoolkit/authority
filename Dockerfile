@@ -21,10 +21,10 @@ RUN shards install
 COPY . .
 RUN mkdir -p bin && crystal build --release --no-debug src/server.cr -o bin/authority
 
-# Runtime stage: only the shared libraries the binary links against.
+# Runtime stage: the shared libraries the binary links against, and the Redis that only config/render.sh starts.
 FROM ubuntu:26.04
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl tzdata libssl3t64 libyaml-0-2 libevent-2.1-7t64 libpcre2-8-0 libgc1 libxml2-16 libgmp10 zlib1g \
+ && apt-get install -y --no-install-recommends ca-certificates curl tzdata libssl3t64 libyaml-0-2 libevent-2.1-7t64 libpcre2-8-0 libgc1 libxml2-16 libgmp10 zlib1g redis-server \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --system --uid 10001 --home-dir /app --shell /bin/bash app
 # For a host that brings an SSH server of its own to the container, as Render does; the image has none. Such a server lets
