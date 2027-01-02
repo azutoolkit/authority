@@ -18,7 +18,9 @@ services:
     region: oregon
     # Starts Redis, migrates, makes the first account, and runs the worker beside the server
     dockerCommand: sh ./render.sh
-    healthCheckPath: /ready
+    # Not /ready, which asks PostgreSQL every few seconds: one that bills the hours it is awake would never sleep.
+    # render.sh ends the container when Redis or the worker ends.
+    healthCheckPath: /health
     envVars:
       - key: DATABASE_URL
         sync: false
