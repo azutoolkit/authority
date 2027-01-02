@@ -7,6 +7,12 @@ private def event(action : String, ended : String? = nil, details = DETAILS) : A
     Azu::Instrumentation::AuditOutcome::Succeeded, ended, 2.seconds, "visit-1", ended ? nil : "127.0.0.1", details)
 end
 
+private def change(action : String, outcome = Azu::Instrumentation::AuditOutcome::Pending, code : String? = nil) : Azu::Instrumentation::AuditEvent
+  details = DETAILS.merge({"change" => "change-1", "kind" => "tasks", "what" => "accounts:unlock email=ada@example.com", "signed_by" => "sam", "signed_key" => "SHA256:sam"})
+  Azu::Instrumentation::AuditEvent.new(action, "POST", nil, "/changes", Azu::Auth::Identity.new("ana", "ana"), 200, outcome, code, 2.seconds,
+    "visit-1", nil, details)
+end
+
 private def configuration(enabled : Bool) : Azu::Configuration
   Azu::Configuration.new.tap do |config|
     config.env = Azu::Environment::Test
@@ -37,6 +43,27 @@ describe Authority::DashboardSessions do
     closed = Factory.events("dashboard.close").first
     {closed.actor_name, closed.target_id}.should eq({"ana", opened.target_id})
     closed.detail.not_nil!["because"].should eq "idle"
+  end
+
+  it "records a change before it is made, with who signed it, and then how it went" do
+    Authority::DashboardSessions.record(change("dashboard.change"))
+    Authority::DashboardSessions.record(change("dashboard.change_result", Azu::Instrumentation::AuditOutcome::Failed, "timeout"))
+
+    asked = Factory.events("dashboard.change").first
+    {asked.actor_type, asked.actor_name, asked.outcome, asked.target_id}.should eq({"operator", "ana", "pending", "change-1"})
+    detail = asked.detail.not_nil!
+    {detail["kind"], detail["what"]}.should eq({"tasks", "accounts:unlock email=ada@example.com"})
+    {detail["signed_by"], detail["signed_key"], detail["visit"]}.should eq({"sam", "SHA256:sam", "visit-1"})
+
+    went = Factory.events("dashboard.change_result").first
+    {went.outcome, went.target_id, went.detail.not_nil!["because"]}.should eq({"failed", "change-1", "timeout"})
+  end
+
+  it "raises when a change cannot be recorded, so that Azu does not make it" do
+    without_audit_log do
+      expect_raises(Exception) { Authority::DashboardSessions.record(change("dashboard.change")) }
+      Authority::DashboardSessions.record(change("dashboard.change_result"))
+    end
   end
 
   it "ignores every other audit event of Azu" do

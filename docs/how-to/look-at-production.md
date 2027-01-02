@@ -4,7 +4,7 @@ description: Open the development dashboard of a running server from your machin
 
 # Look at production
 
-The dashboard you know from development (requests, traces, SQL, errors) also opens on a deployed server, for the people you list. It is off until you list somebody, read-only, and answers only on the machine or in the container the server runs in.
+The dashboard you know from development (requests, traces, SQL, errors) also opens on a deployed server, for the people you list. It is off until you list somebody, changes nothing unless you allow that too, and answers only on the machine or in the container the server runs in.
 
 You need SSH into that place, an Ed25519 SSH key, and the Azu CLI, 0.14.0 or later.
 
@@ -56,9 +56,32 @@ REMOTE_DASHBOARD_APPROVERS="sam ssh-ed25519 AAAA..."
 - **The server only.** Mail and jobs run in the worker, which has no dashboard.
 - **From the moment somebody looks.** Requests and SQL are kept in memory while a visit lasts, and then forgotten.
 - **Shapes, not contents.** Headers, cookies, forms and bodies are never kept. SQL is shown without its values and a path without its query, which is where codes and mailed links carry their secret. An error's message is free text, which Azu cleans as well as it can: treat the page as internal.
-- **Nothing to change.** Every page is read-only.
+- **Nothing to change**, unless you [allow changes](#change-something).
 
 A deploy or a restart ends the visit; run `azu connect` again.
+
+## Change something
+
+Looking changes nothing. To allow changes too, set this beside `REMOTE_DASHBOARD_PEOPLE` and restart:
+
+```bash
+REMOTE_DASHBOARD_EDIT=tasks
+```
+
+Then connect with `--edit`, which needs the azu CLI 0.15.0 or later:
+
+```bash
+azu connect authority --edit
+```
+
+The page has a red **EDIT MODE** bar. Press **Run** at a task: nothing has changed yet. Your terminal shows what would happen; answer `y`, and your SSH key signs exactly that. Where there are approvers, one of them signs each change instead, with `azu approve`.
+
+| Task | What it does |
+| --- | --- |
+| `accounts:unlock` | Lifts the lock that failed sign-ins put on an account. It takes the email address, which the audit log and the server log keep |
+| `housekeeping:run` | Deletes the sessions, codes and keys that have expired, and what agents asked for over 30 days ago, as the worker does every hour |
+
+The [audit log](../reference/audit-log.md) has a change before it is made, with who asked and who signed. If it cannot be written, the change is not made.
 
 ## Turn it off
 

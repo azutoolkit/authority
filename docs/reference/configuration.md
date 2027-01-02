@@ -33,6 +33,7 @@ Off by default. [Look at production](../how-to/look-at-production.md) explains i
 | --- | --- | --- |
 | `REMOTE_DASHBOARD_PEOPLE` | | Who may look: `name ssh-ed25519 AAAA…`, several separated by `;`. Opens the listener |
 | `REMOTE_DASHBOARD_APPROVERS` | | In the same form, who has to approve each visit. Nobody approves their own |
+| `REMOTE_DASHBOARD_EDIT` | | `tasks` lets them run the [tasks for production](../how-to/look-at-production.md#change-something), each signed. Nothing when it is not set |
 | `REMOTE_DASHBOARD_REQUIRE_TOUCH` | `false` | Takes only hardware keys that were touched: the approver's, or without approvers the visitor's |
 | `REMOTE_DASHBOARD_ENABLED` | | `false` closes the dashboard whatever the lists say |
 | `REMOTE_DASHBOARD_URL` | `AUTHORITY_URL` | The name of the deployment that a visitor signs for: an `https` address without a path |

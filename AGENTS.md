@@ -79,6 +79,7 @@ Read it there instead of answering from memory: these libraries change between r
 | `src/oauth/` | How Authly is configured, and its stores on PostgreSQL and Redis |
 | `src/middleware/` | The browser's session, `OAuthHandler` (in front of `Authly::Handler`), refusals as responses |
 | `src/mailers/` | Mail. It is queued, and sent by the worker: `authority worker` (also in development) |
+| `src/tasks/production.cr` | What a listed person may run on a deployed server from the remote dashboard, each change signed. They call the services below and decide nothing about access but lifting a lock |
 | `src/models/` | CQL models. Each includes `Record` (`src/models/record.cr`), which names the key type and the schema |
 | `src/db/schema.cr`, `src/db/migrations/` | Table declarations and timestamped migrations |
 | `docs/` | The documentation, listed in `docs/SUMMARY.md`. A change of behaviour changes its page too |

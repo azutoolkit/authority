@@ -115,5 +115,8 @@ require "./api/**"
 # Here, so that `azu routes` and the dashboard list the API with the pages
 Azu::App.default.routes { mount Authority::API.app, at: Authority::API::PREFIX }
 
+# After the services they call: what a listed person may run on a deployed server
+require "./tasks/**"
+
 # After the services: who looks through the remote dashboard is written down before it opens
 Authority::DashboardSessions.install(Azu::CONFIG)
